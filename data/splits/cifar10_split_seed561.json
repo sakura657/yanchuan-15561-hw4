@@ -1,0 +1,78 @@
+{
+  "dataset": "CIFAR-10 (official torchvision release, MD5-verified)",
+  "seed": 561,
+  "method": "sklearn.model_selection.train_test_split(stratify=labels, shuffle=True)",
+  "sizes": {
+    "train": 45000,
+    "val": 5000,
+    "test": 10000
+  },
+  "per_class": {
+    "airplane": {
+      "train": 4500,
+      "val": 500,
+      "test": 1000
+    },
+    "automobile": {
+      "train": 4500,
+      "val": 500,
+      "test": 1000
+    },
+    "bird": {
+      "train": 4500,
+      "val": 500,
+      "test": 1000
+    },
+    "cat": {
+      "train": 4500,
+      "val": 500,
+      "test": 1000
+    },
+    "deer": {
+      "train": 4500,
+      "val": 500,
+      "test": 1000
+    },
+    "dog": {
+      "train": 4500,
+      "val": 500,
+      "test": 1000
+    },
+    "frog": {
+      "train": 4500,
+      "val": 500,
+      "test": 1000
+    },
+    "horse": {
+      "train": 4500,
+      "val": 500,
+      "test": 1000
+    },
+    "ship": {
+      "train": 4500,
+      "val": 500,
+      "test": 1000
+    },
+    "truck": {
+      "train": 4500,
+      "val": 500,
+      "test": 1000
+    }
+  },
+  "train_channel_mean_rgb": [
+    0.4916814353553921,
+    0.4824614601205065,
+    0.4467640766271786
+  ],
+  "train_channel_std_rgb": [
+    0.24693368633862706,
+    0.2434234779151609,
+    0.26161093816835823
+  ],
+  "sha256": "4d1c0a33757be8865c9430dea2b25e6a565fd672ca34206ae3c3cb6a21337955",
+  "versions": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1"
+  }
+}

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# CIFAR-10 is downloaded by src/prepare_data.py (~170 MB); never commit it.
+data/raw/
+# Model checkpoints
+*.pt
+*.pth
