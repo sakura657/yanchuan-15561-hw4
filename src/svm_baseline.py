@@ -65,6 +65,31 @@ def gamma_scale(x):
     return float(1.0 / (x.shape[1] * x.var(dtype=np.float64)))
 
 
+def svm_predict(model, x, n_jobs=1):
+    """Predicted classes as the argmax of the one-vs-rest decision scores.
+
+    This is the prediction rule behind every reported SVM metric. It equals
+    ``SVC(break_ties=True).predict``; sklearn's default ``predict`` instead uses
+    one-vs-one votes and resolves tied votes by class order, which changes about
+    2% of predictions. (The tuning grid in this file ranks settings with the
+    default ``predict``; reported accuracies all use this rule.)
+
+    Args:
+        model: Fitted ``SVC`` or ``LinearSVC``.
+        x: Feature matrix.
+        n_jobs: Split ``x`` into chunks scored in parallel processes.
+
+    Returns:
+        Array of predicted labels.
+    """
+    if n_jobs == 1 or len(x) < 2_000:
+        scores = model.decision_function(x)
+    else:
+        chunks = np.array_split(x, n_jobs * 2)
+        scores = np.vstack(Parallel(n_jobs=n_jobs)(delayed(model.decision_function)(c) for c in chunks))
+    return model.classes_[scores.argmax(axis=1)]
+
+
 def _fit_score(x_fit, y_fit, x_val, y_val, C, gamma):
     t0 = time.perf_counter()
     model = SVC(C=C, gamma=gamma, kernel="rbf").fit(x_fit, y_fit)

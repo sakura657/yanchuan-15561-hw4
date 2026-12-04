@@ -31,7 +31,7 @@ from cnn_model import NarrowResNet
 from config import CLASS_NAMES, FIG_DIR, NUM_CLASSES, SEED, TABLE_DIR
 from data import get_datasets, set_seed, stratified_subset
 from features import FeaturePipeline, to_grayscale_rgb
-from svm_baseline import gamma_scale, per_class_accuracy
+from svm_baseline import gamma_scale, per_class_accuracy, svm_predict
 from train_cnn import CNN_DIR, MODEL_DIR, RUN_DIR, get_device, predict_logits, to_tensor
 
 # Fixed categorical order, validated with the dataviz palette checker.
@@ -106,7 +106,7 @@ def svm_subset_curve(data, svm_row):
         f_tr = pipe.fit_transform(x_tr[idx])          # no cache: subset-only features
         f_va = pipe.transform(x_va)
         m = SVC(C=svm_row["rbf_C"], gamma=svm_row["rbf_gamma_mult"] * gamma_scale(f_tr)).fit(f_tr, y_tr[idx])
-        out[n] = float((m.predict(f_va) == y_va).mean())
+        out[n] = float((svm_predict(m, f_va) == y_va).mean())
         print(f"SVM HOG+color on {n:,} images: val_acc {out[n]:.4f}", flush=True)
     SVM_SUBSET_FILE.parent.mkdir(parents=True, exist_ok=True)
     SVM_SUBSET_FILE.write_text(json.dumps(out, indent=2) + "\n")

@@ -1,0 +1,75 @@
+{
+  "robustness_mean_retention": {
+    "cnn_main": {
+      "mean_retention_level1": 0.9565,
+      "mean_retention_level2": 0.7802,
+      "mean_retention_level3": 0.6376
+    },
+    "cnn_noaug_seed561": {
+      "mean_retention_level1": 0.9586,
+      "mean_retention_level2": 0.8052,
+      "mean_retention_level3": 0.6247
+    },
+    "svm_hog": {
+      "mean_retention_level1": 0.9353,
+      "mean_retention_level2": 0.7711,
+      "mean_retention_level3": 0.6081
+    },
+    "svm_hog_color": {
+      "mean_retention_level1": 0.9444,
+      "mean_retention_level2": 0.7995,
+      "mean_retention_level3": 0.626
+    },
+    "svm_raw": {
+      "mean_retention_level1": 0.9423,
+      "mean_retention_level2": 0.8413,
+      "mean_retention_level3": 0.7148
+    }
+  },
+  "temperatures": {
+    "cnn_main_seed561": 1.4041257126103894,
+    "cnn_main_seed562": 1.4227727343604775,
+    "cnn_main_seed563": 1.4097245006968129,
+    "cnn_noaug_seed561": 1.3862544763920537,
+    "cnn_subset1000_seed561": 2.0365257991234285
+  },
+  "agreement_cnn_seed561_vs_svm_hog_color": {
+    "svm_right": {
+      "cnn_right": 3257,
+      "cnn_wrong": 100
+    },
+    "svm_wrong": {
+      "cnn_right": 1400,
+      "cnn_wrong": 243
+    }
+  },
+  "cnn_error_pairs_top10": {
+    "dog \u2192 cat": 37,
+    "cat \u2192 dog": 33,
+    "bird \u2192 airplane": 14,
+    "dog \u2192 bird": 13,
+    "cat \u2192 frog": 11,
+    "deer \u2192 bird": 9,
+    "automobile \u2192 truck": 9,
+    "cat \u2192 deer": 9,
+    "deer \u2192 cat": 8,
+    "dog \u2192 deer": 8
+  },
+  "most_confident_error_pairs": {
+    "cat \u2192 dog": 5,
+    "bird \u2192 dog": 2,
+    "dog \u2192 cat": 2,
+    "horse \u2192 dog": 1,
+    "airplane \u2192 ship": 1,
+    "truck \u2192 automobile": 1,
+    "airplane \u2192 bird": 1,
+    "dog \u2192 deer": 1,
+    "bird \u2192 cat": 1,
+    "dog \u2192 bird": 1,
+    "frog \u2192 deer": 1,
+    "cat \u2192 deer": 1,
+    "cat \u2192 frog": 1,
+    "ship \u2192 automobile": 1
+  },
+  "most_confident_errors_min_conf": 0.9951058626174927
+}

@@ -1,0 +1,24 @@
+{
+  "frozen_at": "2026-12-04T08:25:06+00:00",
+  "git_commit": "02bb84b98ee0e643f9c94f9d7031abaecd0604b5",
+  "temperatures_source": "output/limitations/temperatures.json",
+  "files": {
+    "models/svm_raw.joblib": "8504636fbbfd4a65cede2836a483e02a65344a5430ca1878e5fa497c63cddf02",
+    "models/svm_hog.joblib": "f14f4f8f5c6523a19a58b28a317fffae3e56b98ef8aea001eac1e8d5ed99d1ed",
+    "models/svm_hog_color.joblib": "f37bc13dbfd6bfb1040de2b1f11b91d4360a4ca9e3f5f7441490f0b0f99e5945",
+    "models/svm_raw_linear.joblib": "dffa9185b6d78238534d6e67b9d6f32e1cf5944fa93e69f0e3d0d76d1135fc13",
+    "models/svm_hog_linear.joblib": "60571fb661dfb9c86bae3223e5fbb4bf625600460f5ebbddf2956c3837835bd3",
+    "models/svm_hog_color_linear.joblib": "9a7e1430b3735536fedcb5b3b2633e44bb3bc7cf4b0e0c9fa751921fb7d6d9a8",
+    "models/svm_hog_color_subset1000.joblib": "92f3e6d5527d183622f6752443400dfa00bcbfc2647758f9d6063a70b8b1050c",
+    "models/svm_hog_color_subset5000.joblib": "76e897ab5c82110f1efb2ad904bbd52d7023ff2dc66e4c3cb71ece63d486d6f9",
+    "models/svm_hog_color_subset15000.joblib": "60dadfa745fc89a17d3306c4cf8cb513723d9fefda00f5a2137cfcc3ef684e79",
+    "models/cnn_main_seed561.pt": "ffe6191f61660ce0ace459518dffac3a756de8604f662d26da65cca875ea8e3d",
+    "models/cnn_main_seed562.pt": "fc5ec9e76abd4cb39a48d4ed03fef4629e88c1a2f303777eb4000bbd74d676d7",
+    "models/cnn_main_seed563.pt": "1fd6f370da01f11bd41f6d0515ed3bb002ccdce122be4f1aabba6933f9985835",
+    "models/cnn_noaug_seed561.pt": "814b77b9f9ec76e527eafd45f6424a16963513f02c9841b9f165bd0652374598",
+    "models/cnn_subset1000_seed561.pt": "ae6cc15cf5d894fa82bc735628fbbeccace6d3cbf71636029dc4c4a1e0b6fb90",
+    "models/cnn_subset5000_seed561.pt": "859f3aec750eb82642286c2bf0b53f3d6f82c61b47ba45fa57c88e98a681f44a",
+    "models/cnn_subset15000_seed561.pt": "ed436a8a7be4dfcae8d28d678863f0d765d80c533b3fe9e358e8a569d5b5f656",
+    "output/limitations/temperatures.json": "ef93d15ded05eea5d035c722437760f87040f901e6f6d4eda00f9935c58f13e5"
+  }
+}

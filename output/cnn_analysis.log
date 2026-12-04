@@ -7,10 +7,13 @@ probe stage 1: {'C': 0.01, 'val_acc': 0.51}
 probe stage 2: {'C': 0.1, 'val_acc': 0.688}
 probe stage 3: {'C': 0.01, 'val_acc': 0.8836}
 probe stage 4: {'C': 1, 'val_acc': 0.9322}
+SVM HOG+color on 1,000 images: val_acc 0.4524
+SVM HOG+color on 5,000 images: val_acc 0.5522
+SVM HOG+color on 15,000 images: val_acc 0.6196
  train_images  cnn_val_acc  svm_hog_color_val_acc
-         1000       0.5492                 0.4546
-         5000       0.8052                 0.5526
-        15000       0.8990                 0.6182
+         1000       0.5492                 0.4524
+         5000       0.8052                 0.5522
+        15000       0.8990                 0.6196
         45000       0.9314                 0.6714
 {
   "val_acc_mean": 0.9320666666666666,

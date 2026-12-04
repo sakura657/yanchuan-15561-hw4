@@ -1,0 +1,23 @@
+condition,corruption,level,acc,mean_conf,ece,nll
+clean,clean,0,0.9314,0.9621,0.031,0.2234
+gaussian noise 1,gaussian_noise,1,0.7656,0.897,0.1317,0.9261
+gaussian noise 2,gaussian_noise,2,0.3492,0.8148,0.4656,3.5032
+gaussian noise 3,gaussian_noise,3,0.1352,0.7924,0.6572,5.8262
+gaussian blur 1,gaussian_blur,1,0.9146,0.9533,0.039,0.2794
+gaussian blur 2,gaussian_blur,2,0.4114,0.8089,0.3975,3.0689
+gaussian blur 3,gaussian_blur,3,0.1986,0.7811,0.5825,4.7337
+low contrast 1,low_contrast,1,0.9256,0.9581,0.033,0.2478
+low contrast 2,low_contrast,2,0.8962,0.9403,0.0441,0.3428
+low contrast 3,low_contrast,3,0.747,0.8635,0.1168,0.8662
+brightness 1,brightness,1,0.9278,0.9601,0.0333,0.2376
+brightness 2,brightness,2,0.915,0.952,0.037,0.2842
+brightness 3,brightness,3,0.8852,0.939,0.054,0.396
+translation 1,translation,1,0.9278,0.9581,0.0312,0.2396
+translation 2,translation,2,0.911,0.9473,0.0368,0.3061
+translation 3,translation,3,0.8648,0.9268,0.0627,0.4725
+rotation 1,rotation,1,0.8908,0.9413,0.0505,0.3714
+rotation 2,rotation,2,0.7994,0.9004,0.101,0.7345
+rotation 3,rotation,3,0.6222,0.8358,0.2137,1.5885
+occlusion 1,occlusion,1,0.9048,0.9489,0.0443,0.3158
+occlusion 2,occlusion,2,0.8408,0.9151,0.075,0.5558
+occlusion 3,occlusion,3,0.7144,0.8606,0.1462,1.075

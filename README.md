@@ -81,6 +81,12 @@ What this shows about fixed features:
   vectors, so prediction must compare each new image with about 40k stored images. The model gets
   no compact description of the classes from these features.
 
+Prediction rule: every reported SVM metric predicts the class with the highest one-vs-rest decision
+score (`svm_predict` in `src/svm_baseline.py`, the same as `SVC(break_ties=True)`). sklearn's default
+`predict` uses one-vs-one votes and resolves tied votes by class order, which changes about 2% of
+predictions and accuracy by up to 0.4 points. The tuning grid ranked settings with the default
+`predict`, which can only affect which of near-equal settings was chosen.
+
 Caveat: the linear raw-pixel SVM picked the smallest C in its grid (0.001). It is only a reference
 row, and its accuracy (38.9%) is close to the ~39% often reported for linear classifiers on raw
 CIFAR-10 pixels.
@@ -136,7 +142,7 @@ pipeline is fitted on the subset alone, and it reuses the stage 2 settings witho
 | Training images | 1,000 | 5,000 | 15,000 | 45,000 |
 |---|---|---|---|---|
 | CNN | 54.9% | 80.5% | 89.9% | 93.1% |
-| SVM on HOG + color | 45.5% | 55.3% | 61.8% | 67.1% |
+| SVM on HOG + color | 45.2% | 55.2% | 62.0% | 67.1% |
 
 Source: `output/tables/data_efficiency.csv`.
 

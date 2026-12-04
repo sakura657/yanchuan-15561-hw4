@@ -1,0 +1,46 @@
+clean 0: svm_raw=0.568  svm_hog=0.637  svm_hog_color=0.671  cnn_main_seed561=0.931  cnn_main_seed562=0.933  cnn_main_seed563=0.931  cnn_noaug_seed561=0.880
+gaussian_noise 1: svm_raw=0.564  svm_hog=0.518  svm_hog_color=0.576  cnn_main_seed561=0.766  cnn_main_seed562=0.764  cnn_main_seed563=0.741  cnn_noaug_seed561=0.778
+gaussian_noise 2: svm_raw=0.564  svm_hog=0.322  svm_hog_color=0.400  cnn_main_seed561=0.349  cnn_main_seed562=0.367  cnn_main_seed563=0.330  cnn_noaug_seed561=0.520
+gaussian_noise 3: svm_raw=0.554  svm_hog=0.153  svm_hog_color=0.185  cnn_main_seed561=0.135  cnn_main_seed562=0.137  cnn_main_seed563=0.136  cnn_noaug_seed561=0.203
+gaussian_blur 1: svm_raw=0.565  svm_hog=0.622  svm_hog_color=0.664  cnn_main_seed561=0.915  cnn_main_seed562=0.913  cnn_main_seed563=0.910  cnn_noaug_seed561=0.856
+gaussian_blur 2: svm_raw=0.554  svm_hog=0.484  svm_hog_color=0.551  cnn_main_seed561=0.411  cnn_main_seed562=0.382  cnn_main_seed563=0.382  cnn_noaug_seed561=0.481
+gaussian_blur 3: svm_raw=0.533  svm_hog=0.351  svm_hog_color=0.421  cnn_main_seed561=0.199  cnn_main_seed562=0.218  cnn_main_seed563=0.200  cnn_noaug_seed561=0.284
+low_contrast 1: svm_raw=0.495  svm_hog=0.636  svm_hog_color=0.664  cnn_main_seed561=0.926  cnn_main_seed562=0.927  cnn_main_seed563=0.921  cnn_noaug_seed561=0.870
+low_contrast 2: svm_raw=0.372  svm_hog=0.637  svm_hog_color=0.642  cnn_main_seed561=0.896  cnn_main_seed562=0.895  cnn_main_seed563=0.882  cnn_noaug_seed561=0.823
+low_contrast 3: svm_raw=0.235  svm_hog=0.640  svm_hog_color=0.626  cnn_main_seed561=0.747  cnn_main_seed562=0.744  cnn_main_seed563=0.720  cnn_noaug_seed561=0.665
+brightness 1: svm_raw=0.516  svm_hog=0.638  svm_hog_color=0.658  cnn_main_seed561=0.928  cnn_main_seed562=0.929  cnn_main_seed563=0.927  cnn_noaug_seed561=0.875
+brightness 2: svm_raw=0.421  svm_hog=0.628  svm_hog_color=0.636  cnn_main_seed561=0.915  cnn_main_seed562=0.918  cnn_main_seed563=0.914  cnn_noaug_seed561=0.864
+brightness 3: svm_raw=0.303  svm_hog=0.607  svm_hog_color=0.599  cnn_main_seed561=0.885  cnn_main_seed562=0.887  cnn_main_seed563=0.888  cnn_noaug_seed561=0.836
+translation 1: svm_raw=0.516  svm_hog=0.580  svm_hog_color=0.622  cnn_main_seed561=0.928  cnn_main_seed562=0.925  cnn_main_seed563=0.925  cnn_noaug_seed561=0.856
+translation 2: svm_raw=0.436  svm_hog=0.432  svm_hog_color=0.489  cnn_main_seed561=0.911  cnn_main_seed562=0.910  cnn_main_seed563=0.904  cnn_noaug_seed561=0.796
+translation 3: svm_raw=0.340  svm_hog=0.277  svm_hog_color=0.330  cnn_main_seed561=0.865  cnn_main_seed562=0.868  cnn_main_seed563=0.860  cnn_noaug_seed561=0.708
+rotation 1: svm_raw=0.539  svm_hog=0.563  svm_hog_color=0.605  cnn_main_seed561=0.891  cnn_main_seed562=0.886  cnn_main_seed563=0.885  cnn_noaug_seed561=0.823
+rotation 2: svm_raw=0.475  svm_hog=0.404  svm_hog_color=0.464  cnn_main_seed561=0.799  cnn_main_seed562=0.783  cnn_main_seed563=0.791  cnn_noaug_seed561=0.711
+rotation 3: svm_raw=0.408  svm_hog=0.282  svm_hog_color=0.337  cnn_main_seed561=0.622  cnn_main_seed562=0.605  cnn_main_seed563=0.607  cnn_noaug_seed561=0.535
+occlusion 1: svm_raw=0.553  svm_hog=0.612  svm_hog_color=0.649  cnn_main_seed561=0.905  cnn_main_seed562=0.905  cnn_main_seed563=0.906  cnn_noaug_seed561=0.850
+occlusion 2: svm_raw=0.524  svm_hog=0.530  svm_hog_color=0.575  cnn_main_seed561=0.841  cnn_main_seed562=0.848  cnn_main_seed563=0.842  cnn_noaug_seed561=0.767
+occlusion 3: svm_raw=0.470  svm_hog=0.401  svm_hog_color=0.444  cnn_main_seed561=0.714  cnn_main_seed562=0.720  cnn_main_seed563=0.723  cnn_noaug_seed561=0.619
+level              mean_retention_level1  ...  mean_retention_level3
+series                                    ...                       
+cnn_main                           0.957  ...                  0.638
+cnn_noaug_seed561                  0.959  ...                  0.625
+svm_hog                            0.935  ...                  0.608
+svm_hog_color                      0.944  ...                  0.626
+svm_raw                            0.942  ...                  0.715
+
+[5 rows x 3 columns]
+                 model   temperature      T    acc  mean_conf    ece    nll
+      cnn_main_seed561          none 1.0000 0.9314     0.9621 0.0310 0.2234
+      cnn_main_seed561 fitted on val 1.4041 0.9314     0.9383 0.0111 0.2029
+      cnn_main_seed562          none 1.0000 0.9334     0.9628 0.0294 0.2288
+      cnn_main_seed562 fitted on val 1.4228 0.9334     0.9376 0.0057 0.2062
+      cnn_main_seed563          none 1.0000 0.9314     0.9612 0.0303 0.2300
+      cnn_main_seed563 fitted on val 1.4097 0.9314     0.9366 0.0056 0.2084
+     cnn_noaug_seed561          none 1.0000 0.8804     0.9279 0.0475 0.4065
+     cnn_noaug_seed561 fitted on val 1.3863 0.8804     0.8873 0.0071 0.3743
+cnn_subset1000_seed561          none 1.0000 0.5492     0.8050 0.2558 1.7549
+cnn_subset1000_seed561 fitted on val 2.0365 0.5492     0.5800 0.0398 1.3739
+           svm_right  svm_wrong
+cnn_right       3257       1400
+cnn_wrong        100        243
+exit 0
