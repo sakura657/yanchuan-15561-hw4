@@ -1,0 +1,224 @@
+{
+  "design": {
+    "default_class": "cat",
+    "n_rules": 9,
+    "rules": [
+      {
+        "rule": "Blue upper third and blue lower third (sky over water)",
+        "predicts": "ship"
+      },
+      {
+        "rule": "Blue upper third, lower third not blue (sky over land or plane body)",
+        "predicts": "airplane"
+      },
+      {
+        "rule": "Many sharp edges, dull colors, bright upper third",
+        "predicts": "truck"
+      },
+      {
+        "rule": "Many sharp edges, dull colors",
+        "predicts": "automobile"
+      },
+      {
+        "rule": "Strong colors, dark upper third, fairly busy texture",
+        "predicts": "frog"
+      },
+      {
+        "rule": "Greenish, smooth, brown/green ground",
+        "predicts": "deer"
+      },
+      {
+        "rule": "Greenish and smooth",
+        "predicts": "bird"
+      },
+      {
+        "rule": "Brown/green ground and an object that stands out from the border",
+        "predicts": "horse"
+      },
+      {
+        "rule": "Bright upper third (light background)",
+        "predicts": "dog"
+      }
+    ]
+  },
+  "train": {
+    "n": 45000,
+    "acc": 0.2236,
+    "per_class": {
+      "airplane": 0.19444444444444445,
+      "automobile": 0.1688888888888889,
+      "bird": 0.0971111111111111,
+      "cat": 0.3377777777777778,
+      "deer": 0.20355555555555555,
+      "dog": 0.18022222222222223,
+      "frog": 0.258,
+      "horse": 0.17133333333333334,
+      "ship": 0.4351111111111111,
+      "truck": 0.18955555555555556
+    },
+    "rules": [
+      {
+        "rule": "Blue upper third and blue lower third (sky over water)",
+        "predicts": "ship",
+        "share": 0.12197777777777778,
+        "precision": 0.35671342685370744
+      },
+      {
+        "rule": "Blue upper third, lower third not blue (sky over land or plane body)",
+        "predicts": "airplane",
+        "share": 0.109,
+        "precision": 0.1783893985728848
+      },
+      {
+        "rule": "Many sharp edges, dull colors, bright upper third",
+        "predicts": "truck",
+        "share": 0.06955555555555555,
+        "precision": 0.27252396166134185
+      },
+      {
+        "rule": "Many sharp edges, dull colors",
+        "predicts": "automobile",
+        "share": 0.07304444444444444,
+        "precision": 0.23121387283236994
+      },
+      {
+        "rule": "Strong colors, dark upper third, fairly busy texture",
+        "predicts": "frog",
+        "share": 0.09073333333333333,
+        "precision": 0.2843497428361499
+      },
+      {
+        "rule": "Greenish, smooth, brown/green ground",
+        "predicts": "deer",
+        "share": 0.06488888888888888,
+        "precision": 0.3136986301369863
+      },
+      {
+        "rule": "Greenish and smooth",
+        "predicts": "bird",
+        "share": 0.03848888888888889,
+        "precision": 0.2523094688221709
+      },
+      {
+        "rule": "Brown/green ground and an object that stands out from the border",
+        "predicts": "horse",
+        "share": 0.07364444444444444,
+        "precision": 0.23264936632468317
+      },
+      {
+        "rule": "Bright upper third (light background)",
+        "predicts": "dog",
+        "share": 0.17153333333333334,
+        "precision": 0.10506542298225159
+      },
+      {
+        "rule": "Otherwise",
+        "predicts": "cat",
+        "share": 0.18713333333333335,
+        "precision": 0.18050112813205083
+      }
+    ],
+    "predicted_counts": [
+      4905,
+      3287,
+      1732,
+      8421,
+      2920,
+      7719,
+      4083,
+      3314,
+      5489,
+      3130
+    ]
+  },
+  "val": {
+    "n": 5000,
+    "acc": 0.2174,
+    "per_class": {
+      "airplane": 0.218,
+      "automobile": 0.154,
+      "bird": 0.074,
+      "cat": 0.308,
+      "deer": 0.19,
+      "dog": 0.154,
+      "frog": 0.258,
+      "horse": 0.184,
+      "ship": 0.438,
+      "truck": 0.196
+    },
+    "rules": [
+      {
+        "rule": "Blue upper third and blue lower third (sky over water)",
+        "predicts": "ship",
+        "share": 0.1158,
+        "precision": 0.37823834196891193
+      },
+      {
+        "rule": "Blue upper third, lower third not blue (sky over land or plane body)",
+        "predicts": "airplane",
+        "share": 0.1192,
+        "precision": 0.18288590604026847
+      },
+      {
+        "rule": "Many sharp edges, dull colors, bright upper third",
+        "predicts": "truck",
+        "share": 0.071,
+        "precision": 0.27605633802816903
+      },
+      {
+        "rule": "Many sharp edges, dull colors",
+        "predicts": "automobile",
+        "share": 0.073,
+        "precision": 0.21095890410958903
+      },
+      {
+        "rule": "Strong colors, dark upper third, fairly busy texture",
+        "predicts": "frog",
+        "share": 0.1016,
+        "precision": 0.25393700787401574
+      },
+      {
+        "rule": "Greenish, smooth, brown/green ground",
+        "predicts": "deer",
+        "share": 0.058,
+        "precision": 0.3275862068965517
+      },
+      {
+        "rule": "Greenish and smooth",
+        "predicts": "bird",
+        "share": 0.0342,
+        "precision": 0.21637426900584794
+      },
+      {
+        "rule": "Brown/green ground and an object that stands out from the border",
+        "predicts": "horse",
+        "share": 0.0774,
+        "precision": 0.23772609819121446
+      },
+      {
+        "rule": "Bright upper third (light background)",
+        "predicts": "dog",
+        "share": 0.1624,
+        "precision": 0.09482758620689655
+      },
+      {
+        "rule": "Otherwise",
+        "predicts": "cat",
+        "share": 0.1874,
+        "precision": 0.16435432230522945
+      }
+    ],
+    "predicted_counts": [
+      596,
+      365,
+      171,
+      937,
+      290,
+      812,
+      508,
+      387,
+      579,
+      355
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+train: accuracy 0.2236
+val: accuracy 0.2174
+                                                                   rule    predicts  share  precision
+0                Blue upper third and blue lower third (sky over water)        ship  0.116      0.378
+1  Blue upper third, lower third not blue (sky over land or plane body)    airplane  0.119      0.183
+2                     Many sharp edges, dull colors, bright upper third       truck  0.071      0.276
+3                                         Many sharp edges, dull colors  automobile  0.073      0.211
+4                  Strong colors, dark upper third, fairly busy texture        frog  0.102      0.254
+5                                  Greenish, smooth, brown/green ground        deer  0.058      0.328
+6                                                   Greenish and smooth        bird  0.034      0.216
+7      Brown/green ground and an object that stands out from the border       horse  0.077      0.238
+8                                 Bright upper third (light background)         dog  0.162      0.095
+9                                                             Otherwise         cat  0.187      0.164
+per-class (val): {'airplane': 0.218, 'automobile': 0.154, 'bird': 0.074, 'cat': 0.308, 'deer': 0.19, 'dog': 0.154, 'frog': 0.258, 'horse': 0.184, 'ship': 0.438, 'truck': 0.196}
