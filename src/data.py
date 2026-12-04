@@ -207,6 +207,32 @@ def get_datasets():
     }
 
 
+def stratified_subset(y, n, seed=SEED):
+    """Pick ``n`` indices with an equal number per class; smaller sizes are nested.
+
+    Each class's indices are shuffled once with ``seed`` and the first
+    ``n / num_classes`` are taken, so the 1k subset is contained in the 5k
+    subset, which is contained in the 15k subset.
+
+    Args:
+        y: Labels of the pool to draw from.
+        n: Subset size; must be a multiple of the number of classes.
+        seed: Seed for the per-class shuffle.
+
+    Returns:
+        Sorted ``int64`` array of indices into ``y``.
+    """
+    _check(n % NUM_CLASSES == 0, f"subset size {n} is not a multiple of {NUM_CLASSES}")
+    rng = np.random.default_rng(seed)
+    per_class = n // NUM_CLASSES
+    picked = []
+    for k in range(NUM_CLASSES):
+        idx = np.flatnonzero(y == k)
+        _check(len(idx) >= per_class, f"class {k} has fewer than {per_class} images")
+        picked.append(rng.permutation(idx)[:per_class])
+    return np.sort(np.concatenate(picked)).astype(np.int64)
+
+
 def _check(condition, message):
     if not condition:
         raise ValueError(f"Data check failed: {message}")

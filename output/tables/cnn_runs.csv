@@ -1,0 +1,5 @@
+run,augment,seed,val_acc,train_acc_clean,gap_pp,val_acc_grayscale,val_loss,train_minutes
+main_seed561,True,561,0.9314,0.9932,6.1822,0.8788,0.2234,13.6517
+main_seed562,True,562,0.9334,0.9934,5.9956,0.8772,0.2288,13.6133
+main_seed563,True,563,0.9314,0.9932,6.1756,0.8754,0.23,13.7067
+noaug_seed561,False,561,0.8804,1.0,11.96,0.8306,0.4065,13.1983

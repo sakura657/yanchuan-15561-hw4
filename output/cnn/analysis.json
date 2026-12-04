@@ -1,0 +1,117 @@
+{
+  "main": {
+    "val_acc_mean": 0.9320666666666666,
+    "val_acc_std": 0.0011547005383792527,
+    "val_acc_grayscale_mean": 0.8771333333333334,
+    "train_acc_clean_mean": 0.9932444444444445,
+    "lr": 0.1,
+    "wd": 0.0005,
+    "params": 2797610
+  },
+  "noaug": {
+    "augment": false,
+    "seed": 561,
+    "val_acc": 0.8804,
+    "train_acc_clean": 1.0,
+    "gap_pp": 11.960000000000004,
+    "val_acc_grayscale": 0.8306,
+    "val_loss": 0.4064907431602478,
+    "train_minutes": 13.198333333333332
+  },
+  "grayscale_predicted_class_counts": {
+    "classes": [
+      "airplane",
+      "automobile",
+      "bird",
+      "cat",
+      "deer",
+      "dog",
+      "frog",
+      "horse",
+      "ship",
+      "truck"
+    ],
+    "main_seed561": [
+      541,
+      504,
+      477,
+      625,
+      458,
+      497,
+      452,
+      457,
+      499,
+      490
+    ],
+    "main_seed562": [
+      539,
+      476,
+      454,
+      641,
+      453,
+      502,
+      460,
+      467,
+      505,
+      503
+    ],
+    "main_seed563": [
+      508,
+      494,
+      466,
+      650,
+      451,
+      494,
+      455,
+      466,
+      525,
+      491
+    ]
+  },
+  "linear_probes": [
+    {
+      "stage": 1,
+      "dims": 32,
+      "C": 0.01,
+      "val_acc": 0.51
+    },
+    {
+      "stage": 2,
+      "dims": 64,
+      "C": 0.1,
+      "val_acc": 0.688
+    },
+    {
+      "stage": 3,
+      "dims": 128,
+      "C": 0.01,
+      "val_acc": 0.8836
+    },
+    {
+      "stage": 4,
+      "dims": 256,
+      "C": 1,
+      "val_acc": 0.9322
+    }
+  ],
+  "data_efficiency": {
+    "train_images": [
+      1000,
+      5000,
+      15000,
+      45000
+    ],
+    "cnn_val_acc": [
+      0.5492,
+      0.8052,
+      0.899,
+      0.9314
+    ],
+    "svm_hog_color_val_acc": [
+      0.4546,
+      0.5526,
+      0.6182,
+      0.6714
+    ]
+  }
+}
