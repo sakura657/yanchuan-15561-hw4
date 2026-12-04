@@ -8,9 +8,10 @@ what learned visual representations add over fixed features, and where they stil
 validation set. The 10,000 test images were used once, at the end, on frozen models (stage 4
 part 2).
 
-**Webpage:** https://sakura657.github.io/yanchuan-15561-hw4/ presents the results as three
-questions: how much better the CNN is, what it learns that hand-designed features don't, and
-where it fails. `src/build_site.py` generates it (`docs/index.html`) from the files in `output/`.
+**Webpage:** https://sakura657.github.io/yanchuan-15561-hw4/ presents the results as four
+questions: whether machine learning is needed at all (compared with non-AI approaches), how much
+better the CNN is than the SVM, what it learns that hand-designed features don't, and where it
+fails. `src/build_site.py` generates it (`docs/index.html`) from the files in `output/`.
 Every number on the page is read from those files; none is typed by hand. To rebuild only the
 page: `python src/build_site.py`.
 
@@ -299,6 +300,33 @@ run. A full rerun from scratch retrains the CNNs, which isn't bit-for-bit determ
 `run_all.py` re-freezes (`--force`) and re-evaluates (`--rerun`). Expect CNN numbers within a few
 tenths of a point of the ones above.
 
+## Comparison with non-AI approaches
+
+Added after the main test evaluation, to compare the trained models with doing the job without AI.
+
+1. **Hand-written rules** (`src/rule_baseline.py`). Nine if-then rules on seven simple image
+   statistics (blueness of the top and bottom thirds, brightness, greenness, saturation, edge
+   density, center-vs-border contrast), with round-number thresholds set by hand from the
+   per-class medians on the training images (`--stats` prints them). Nothing is searched or
+   fitted. The rules were written once: 22.4% on training, 21.7%
+   on validation. They were committed (`5bb7327`) before the one-time test run, which refuses to
+   run on uncommitted rules or to overwrite its result without `--rerun`.
+2. **People labeling by hand**: published results on the same 10,000 test images, recorded with
+   citations in `data/human_benchmarks.json`. Ho-Phuoc (2018) reports 93.91% ± 1.52 (60 students,
+   6 per image, no time limit). CIFAR-10H (Peterson et al., 2019) reports 15-minute sessions of
+   200 images paid $1.50; neither study reports time per image, so `src/non_ai_comparison.py`
+   derives an upper bound of 4.5 s per image, about 12.5 hours and $75 for 10,000 images.
+3. **Timing** (`src/time_models.py`): each approach classifies the 10,000 test images on this
+   laptop; the script stops if any model's accuracy differs from its recorded test score.
+
+| Approach | Test accuracy | Time for 10,000 images |
+|---|---|---|
+| Random guessing | 10.0% | |
+| Hand-written rules | 22.0% | 0.2 s |
+| SVM, HOG + color | 66.9% | 15 s (with feature extraction) |
+| CNN (3 seeds) | 92.8% | 1.1 s (Apple GPU) |
+| People (published) | 93.9% ± 1.5 | about 12.5 h (estimate) |
+
 ## Reproduce
 
 Tested with Python 3.11.16 on an Apple M1 Pro (macOS). Package versions are pinned in
@@ -349,7 +377,10 @@ python -m pytest tests     # split, feature, CNN, corruption, evaluation and web
 | `output/final/frozen_manifest.json` | SHA-256 of every frozen model file |
 | `output/final/test_results.json`, `output/tables/test_*.csv`, `data_efficiency_test.csv` | the one-time test evaluation |
 | `output/figures/test_accuracy.png`, `test_confusion_matrices.png`, `data_efficiency_test.png` | test-set figures |
-| `docs/index.html`, `docs/figures/` | the webpage and the 11 figures it shows (copied from `output/figures/`) |
+| `output/rules/results.json`, `output/final/rule_baseline_test.json` | rule baseline: accuracy, per-class accuracy, how often and how well each rule fires |
+| `output/final/timing.json` | time for each approach to classify the 10,000 test images |
+| `output/final/non_ai_comparison.json`, `output/tables/non_ai_comparison.csv`, `output/figures/non_ai_comparison.png` | rules and people vs the models |
+| `docs/index.html`, `docs/figures/` | the webpage and the 12 figures it shows (copied from `output/figures/`) |
 
 The sample grid uses a seeded random draw, not hand-picked images, so it shows typical images,
 including hard and unusual ones. The per-class mean images and color statistics show how much a
@@ -372,8 +403,12 @@ src/corruptions.py   seeded corruption suite (7 types × 3 severities)
 src/limitations.py   robustness, calibration, Grad-CAM and failure cases on validation
 src/freeze_models.py refits unsaved models, writes the SHA-256 manifest
 src/final_eval.py    the one-time test-set evaluation (checks the manifest first)
+src/rule_baseline.py hand-written rule classifier (non-AI baseline)
+src/time_models.py   times each approach on the 10,000 test images
+src/non_ai_comparison.py  rules and published human results vs the models
 src/build_site.py    generates the webpage in docs/ from the saved results
 docs/                the webpage served by GitHub Pages
-tests/               split, feature, CNN, corruption, evaluation and webpage tests
+tests/               split, feature, CNN, corruption, evaluation, rule and webpage tests
+data/human_benchmarks.json  cited human labeling results
 run_all.py           runs every step in order
 ```

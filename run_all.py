@@ -15,6 +15,10 @@ STEPS = [
     # A from-scratch rerun retrains the models, so re-freeze and re-evaluate explicitly.
     ("src/freeze_models.py", "--force"),
     ("src/final_eval.py", "--rerun"),   # the test set (~15 min)
+    "src/rule_baseline.py",  # non-AI baseline: hand-written rules on train/validation
+    ("src/rule_baseline.py", "--test", "--rerun"),  # the frozen rules on the test set
+    "src/time_models.py",    # time to classify the 10,000 test images (~1 min)
+    "src/non_ai_comparison.py",  # rules and published human results vs the models
     "src/build_site.py",     # docs/index.html, the GitHub Pages site
 ]
 

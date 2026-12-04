@@ -1,0 +1,92 @@
+{
+  "n": 10000,
+  "acc": 0.2198,
+  "per_class": {
+    "airplane": 0.183,
+    "automobile": 0.182,
+    "bird": 0.091,
+    "cat": 0.327,
+    "deer": 0.201,
+    "dog": 0.195,
+    "frog": 0.235,
+    "horse": 0.178,
+    "ship": 0.409,
+    "truck": 0.197
+  },
+  "rules": [
+    {
+      "rule": "Blue upper third and blue lower third (sky over water)",
+      "predicts": "ship",
+      "share": 0.1222,
+      "precision": 0.33469721767594107
+    },
+    {
+      "rule": "Blue upper third, lower third not blue (sky over land or plane body)",
+      "predicts": "airplane",
+      "share": 0.1108,
+      "precision": 0.1651624548736462
+    },
+    {
+      "rule": "Many sharp edges, dull colors, bright upper third",
+      "predicts": "truck",
+      "share": 0.0751,
+      "precision": 0.2623169107856192
+    },
+    {
+      "rule": "Many sharp edges, dull colors",
+      "predicts": "automobile",
+      "share": 0.0714,
+      "precision": 0.2549019607843137
+    },
+    {
+      "rule": "Strong colors, dark upper third, fairly busy texture",
+      "predicts": "frog",
+      "share": 0.0855,
+      "precision": 0.27485380116959063
+    },
+    {
+      "rule": "Greenish, smooth, brown/green ground",
+      "predicts": "deer",
+      "share": 0.0633,
+      "precision": 0.3175355450236967
+    },
+    {
+      "rule": "Greenish and smooth",
+      "predicts": "bird",
+      "share": 0.0361,
+      "precision": 0.2520775623268698
+    },
+    {
+      "rule": "Brown/green ground and an object that stands out from the border",
+      "predicts": "horse",
+      "share": 0.0761,
+      "precision": 0.23390275952693823
+    },
+    {
+      "rule": "Bright upper third (light background)",
+      "predicts": "dog",
+      "share": 0.1743,
+      "precision": 0.11187607573149742
+    },
+    {
+      "rule": "Otherwise",
+      "predicts": "cat",
+      "share": 0.1852,
+      "precision": 0.1765658747300216
+    }
+  ],
+  "predicted_counts": [
+    1108,
+    714,
+    361,
+    1852,
+    633,
+    1743,
+    855,
+    761,
+    1222,
+    751
+  ],
+  "git_commit": "5bb73277635574c4ad32203f179f05ffd3919707",
+  "scored_at": "2026-12-04T11:11:52+00:00"
+}

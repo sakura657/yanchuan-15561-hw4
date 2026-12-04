@@ -11,6 +11,7 @@ import json
 import shutil
 import sys
 from html import escape
+from math import floor, log10
 from pathlib import Path
 
 import pandas as pd
@@ -20,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from cnn_experiments import MAIN_EPOCHS, SWEEP_EPOCHS  # noqa: E402
 from cnn_model import WIDTHS  # noqa: E402
-from config import CLASS_NAMES, FIG_DIR, OUTPUT_DIR, ROOT, SEED, TABLE_DIR, VAL_SIZE  # noqa: E402
+from config import CLASS_NAMES, DATA_DIR, FIG_DIR, OUTPUT_DIR, ROOT, SEED, TABLE_DIR, VAL_SIZE  # noqa: E402
 from corruptions import CORRUPTIONS, LABELS  # noqa: E402
 from features import HOG_PARAMS, HSV_BINS, PCA_DIMS  # noqa: E402
 from final_eval import N_BOOT  # noqa: E402
@@ -32,7 +33,7 @@ REPO_URL = "https://github.com/sakura657/yanchuan-15561-hw4"
 MINUS = "−"
 
 FIGURES = [
-    "samples_per_class.png", "test_accuracy.png", "cnn_linear_probes.png",
+    "samples_per_class.png", "non_ai_comparison.png", "test_accuracy.png", "cnn_linear_probes.png",
     "tsne_features.png", "data_efficiency_test.png", "corruption_examples.png",
     "robustness_accuracy_test.png", "reliability_test.png", "cnn_most_confident_errors.png",
     "cnn_gradcam_correct.png", "svm_right_cnn_wrong.png",
@@ -168,6 +169,11 @@ def gather():
         "conf": load_csv("cnn_confidence_under_corruption_val.csv").set_index("condition"),
         "calib": load_csv("calibration_test.csv"),
         "rob": rob,
+        "rules": load_json("final/rule_baseline_test.json"),
+        "rules_design": load_json("rules/results.json"),
+        "timing": load_json("final/timing.json"),
+        "nonai": load_json("final/non_ai_comparison.json"),
+        "human": json.loads((DATA_DIR / "human_benchmarks.json").read_text()),
     }
 
 
@@ -205,16 +211,145 @@ def data_section(F):
   <p>All design choices (features, SVM settings, CNN learning rate and weight decay, temperature
   scaling) were made on the validation set. The {len(man['files']) - 1} final models were then
   frozen, with SHA-256 checksums committed to the repository on {man['frozen_at'][:10]}, and only
-  then scored on the test set, once. Validation-only analyses are labeled as such below.</p>
+  then scored on the test set, once. The hand-written rule baseline in Q1 was added afterwards;
+  its rules were committed before they were scored on the test set, also once. Validation-only
+  analyses are labeled as such below.</p>
   {figure("samples_per_class.png", "Ten random training images from each of the ten classes",
           "Ten random training images per class (seed " + str(SEED) + "). At 32&times;32 pixels, "
           "cats, dogs and deer are often hard to tell apart even for people.", "narrow")}
 </section>"""
 
 
-# ---------- Q1 ----------
+# ---------- Q1: non-AI approaches ----------
+
+def round_sig(x, digits=1):
+    """Round to a few significant figures, e.g. 41,849 -> 40,000."""
+    return int(round(x, -int(floor(log10(abs(x)))) + digits - 1))
+
+
+def hours(seconds):
+    """Format a duration: '1.1 s', '15 s' or '12.5 hours'."""
+    if seconds >= 3600:
+        return f"{seconds / 3600:.1f} hours"
+    return f"{seconds:.1f} s" if seconds < 10 else f"{seconds:.0f} s"
+
 
 def q1(F):
+    """Is machine learning needed at all? Rules and people against the models."""
+    rows = {r["key"]: r for r in F["nonai"]["rows"]}
+    est, h = F["nonai"]["human_estimates"], F["human"]
+    hp, ch, ka = h["ho_phuoc_2018"], h["cifar10h_2019"], h["karpathy_2011"]
+    rules, design, timing = F["rules"], F["rules_design"], F["timing"]
+    cnn, svm, ppl, rl = rows["cnn"], rows["svm"], rows["people"], rows["rules"]
+    pc = F["per_class"]
+    cnn_hard = pc.cnn_mean_of_seeds.idxmin()
+    speedup = ppl["seconds_10k"] / cnn["seconds_10k"]
+    lo, hi = ppl["acc"] - ppl["acc_sd"], ppl["acc"] + ppl["acc_sd"]
+    within = lo <= cnn["acc"] <= hi
+    rule_list = [r for r in rules["rules"]]
+    best_rule = max((r for r in rule_list if r["precision"] is not None), key=lambda r: r["precision"])
+    n_rules = design["design"]["n_rules"]
+
+    cmp_rows = []
+    for key in ["chance", "rules", "svm", "cnn", "people"]:
+        r = rows[key]
+        acc = pct(r["acc"]) + (f" <span class=ci>&plusmn; {100 * r['acc_sd']:.1f}</span>"
+                               if r["acc_sd"] else "")
+        t = "&ndash;" if r["seconds_10k"] is None else hours(r["seconds_10k"])
+        kind = "AI / ML" if r["kind"] == "ML" else "non-AI"
+        cmp_rows.append([escape(r["approach"]), kind, acc, t])
+    cmp_rows[-1][3] += " <span class=ci>(estimate)</span>"
+    cmp_table = table(["Approach", "Type", "Test accuracy", "Time for 10,000 images"], cmp_rows,
+                      caption="Non-AI approaches and trained models on the same 10,000 test images",
+                      numeric_from=2)
+
+    rule_rows = [[escape(r["rule"]), escape(r["predicts"]), pct(r["share"], 0),
+                  pct(r["precision"], 0) if r["precision"] is not None else "&ndash;"]
+                 for r in rule_list]
+    rule_table = table(["Rule (checked in order; first match wins)", "Predicts", "Share of images",
+                        "Right when it fires"], rule_rows,
+                       caption=f"The {n_rules} hand-written rules, on the test set", numeric_from=2,
+                       wide=True)
+
+    why = """<p>Sorting photos into ten categories can be done without AI in two ways: write
+explicit rules, or have people label the images by hand. If either is good enough, a trained
+model adds cost and risk for nothing. This question checks whether machine learning is needed
+at all, and what it buys over each non-AI option.</p>"""
+
+    approach = f"""<ul>
+<li><strong>Hand-written rules (measured here).</strong> {n_rules} if-then rules on seven simple
+image statistics a person can read off a photo: how blue the top and bottom of the image are,
+brightness at the top, greenness, color saturation, how many sharp edges there are, and how much
+the center stands out from the border. The thresholds are round numbers set by hand from the
+per-class medians on the training images; nothing was searched or fitted, so the rules contain no
+learning. The rules were drafted with the coding agent, written once, checked on validation
+({pct(design['val']['acc'])}), committed, and only then scored on the test set.</li>
+<li><strong>People labeling by hand (published results).</strong> Two studies had people label
+the same {num(hp['test_images'])} official test images. Ho-Phuoc (2018): {hp['participants']}
+students, {num(hp['images_per_participant'])} images each, so every image was labeled by
+{hp['labels_per_image']} people, with no time limit. CIFAR-10H (Peterson et al., 2019):
+{num(ch['participants'])} Mechanical Turk workers, {ch['images_per_participant']} images each,
+about {ch['labels_per_image_mean']} labels per image, in sessions that averaged
+{ch['mean_session_minutes']} minutes and paid ${ch['pay_usd_per_participant']:.2f}. Neither study
+reports time per image, so it is derived from CIFAR-10H: {ch['mean_session_minutes']} minutes for
+{ch['images_per_participant']} images is at most {est['seconds_per_image']:.1f} seconds per
+image.</li>
+<li><strong>Trained models (measured here).</strong> The frozen best SVM and CNN, timed on all
+{num(timing['n_images'])} test images on the same laptop ({escape(timing['cpu'])}). The SVM time
+includes computing its features.</li>
+</ul>"""
+
+    visual = (figure("non_ai_comparison.png", "Test accuracy against time to classify 10,000 images",
+                     "Each approach's test accuracy against the time it needs for all 10,000 test "
+                     "images, on a log scale. People: accuracy from Ho-Phuoc (2018), time "
+                     "estimated from CIFAR-10H (2019).")
+              + cmp_table + rule_table)
+
+    finding = f"""<p><strong>Hand-written rules barely beat guessing.</strong> They reach
+{pct(rl['acc'])} on the test set, about twice random guessing ({pct(rows['chance']['acc'], 0)}) and
+far below the SVM ({pct(svm['acc'])}). Even the best rule ("{escape(best_rule['rule'].lower())}",
+predicting {best_rule['predicts']}) is right only {pct(best_rule['precision'], 0)} of the time it
+fires. Simple color and layout cues overlap too much between classes.</p>
+<p><strong>People are slightly more accurate than the CNN, and far slower.</strong> Ho-Phuoc
+reports {pct(ppl['acc'])} &plusmn; {100 * ppl['acc_sd']:.1f} points for people, and Karpathy
+reported about {ka['accuracy_pct']}% labeling {ka['images']} images himself. The CNN's
+{pct(cnn['acc'])} is {pp(ppl['acc'] - cnn['acc'], sign=False)} lower,
+{"within" if within else "outside"} the &plusmn; range the study reports. But labeling the
+{num(timing['n_images'])} test images by hand would take roughly {hours(ppl['seconds_10k'])} of
+work (about ${est['usd_for_10k']:.0f} at CIFAR-10H's pay, for a single label per image), while
+the CNN takes {hours(cnn['seconds_10k'])}: roughly {round_sig(speedup):,} times faster.
+{cnn_hard.capitalize()} is the hardest class for the CNN ({pct(pc.cnn_mean_of_seeds[cnn_hard])})
+and, in Ho-Phuoc's per-class chart, for people too.</p>"""
+
+    meaning = """<p>Rules are not a real option for this task: what separates a cat from a dog
+or a deer is shape and texture, which no short list of color thresholds captures. People are the
+accuracy reference, but at hours per ten thousand images they do not scale. The CNN gets within
+about a point of people at a tiny fraction of the time, which is the case for machine learning
+here. A natural design is to let the CNN label everything and send its least confident images to
+a person; Q4 shows that this hand-off would need care, because the CNN stays confident on noisy
+or blurred images.</p>"""
+
+    caveats = [
+        "The human results are published numbers, not measured here. Their conditions (interface, "
+        "practice, image size, no time limit) differ from each other and from a production setting.",
+        f"Time per image comes from CIFAR-10H's average session ({ch['mean_session_minutes']} minutes "
+        f"for {ch['images_per_participant']} images, including practice and attention checks), so it "
+        "is an upper bound; Ho-Phuoc's accuracy and CIFAR-10H's timing come from different people.",
+        f"The cost uses CIFAR-10H's crowd pay (${ch['pay_usd_per_participant']:.2f} per "
+        f"{ch['images_per_participant']} images). Real labeling costs vary widely, and Ho-Phuoc used "
+        f"{hp['labels_per_image']} people per image.",
+        "Model times are for classifying only. They exclude training (about 14 minutes per CNN run "
+        "here) and the time spent designing and tuning each approach, including writing the rules.",
+        "Karpathy's 94% is approximate, from one person, and the post does not say which 400 images "
+        "he labeled.",
+    ]
+    return section("q1", "Is machine learning needed at all? How do non-AI approaches compare?",
+                   why, approach, visual, finding, meaning, caveats)
+
+
+# ---------- Q2: CNN vs SVM ----------
+
+def q_accuracy(F):
     """How much better is the CNN, and where does the gap come from?"""
     T, m, S, pc = F["T"], F["m"], F["summary"], F["per_class"]
     best = m["svm_hog_color"]
@@ -303,7 +438,7 @@ everything the SVM gets, and far more.</p>"""
     meaning = f"""<p>On this task, fixed features cap accuracy at about two thirds, even with a
 tuned nonlinear kernel. The extra cost of the CNN is modest here: one training run took
 {cnn_min:.0f} minutes on a laptop GPU, while fitting the best SVM took {hc.rbf_fit_s / 60:.0f}
-minutes on the CPU (not counting feature extraction and tuning). Q2 shows that the gap comes
+minutes on the CPU (not counting feature extraction and tuning). Q3 shows that the gap comes
 from the features rather than the classifier: a plain linear rule on the CNN's features beats the
 RBF kernel on hand-designed ones.</p>"""
 
@@ -316,13 +451,13 @@ RBF kernel on hand-designed ones.</p>"""
         "<code>predict</code> breaks ties differently and disagrees on about 2% of images.",
         f"The agreement table uses one CNN seed ({SEED}) and validation images.",
     ]
-    return section("q1", "How much better is the CNN than a well-tuned SVM, and where does the "
+    return section("q2", "How much better is the CNN than a well-tuned SVM, and where does the "
                    "gap come from?", why, approach, visual, finding, meaning, caveats)
 
 
 # ---------- Q2 ----------
 
-def q2(F):
+def q_representations(F):
     """What does the CNN learn that hand-designed features don't?"""
     ana, eff, runs, ss, m = F["ana"], F["eff"], F["runs"], F["svm_sum"], F["m"]
     probes = ana["linear_probes"]
@@ -404,21 +539,21 @@ memorizes the training set ({pct(runs.loc[noaug, 'train_acc_clean'])}) and drops
 classifier on top: they keep shape information that survives without color, and they separate
 classes well enough for a linear rule. They are also learned efficiently, so a CNN is worth trying
 even with a few thousand labeled images. The other side is that these features are only as good
-as the training data and augmentation they come from, which is where Q3 looks next.</p>"""
+as the training data and augmentation they come from, which is where Q4 looks next.</p>"""
 
     caveats = [
         "Probes, t-SNE and the grayscale and augmentation results use the validation set.",
         "Each data-efficiency point is a single run. The 1,000-image CNN is also badly "
-        "overconfident (Q3).",
+        "overconfident (Q4).",
         "t-SNE is a visual aid; cluster sizes and gaps between clusters do not have a precise meaning.",
     ]
-    return section("q2", "What does the CNN learn that hand-designed features don't?",
+    return section("q3", "What does the CNN learn that hand-designed features don't?",
                    why, approach, visual, finding, meaning, caveats)
 
 
 # ---------- Q3 ----------
 
-def q3(F):
+def q_limits(F):
     """Where do learned representations fail?"""
     T, conf, lim = F["T"], F["conf"], F["lim"]
     series = [("svm_raw", "SVM, raw pixels"), ("svm_hog", "SVM, HOG"),
@@ -555,7 +690,7 @@ it was not tried here.</p>"""
         "Grad-CAM heatmaps are 8&times;8 and come from a handful of images. They illustrate; they "
         "do not prove what the network relies on.",
     ]
-    return section("q3", "Where do learned representations fail?", why, approach, visual,
+    return section("q4", "Where do learned representations fail?", why, approach, visual,
                    finding, meaning, caveats)
 
 
@@ -608,7 +743,8 @@ summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-of
 footer{border-top:1px solid var(--rule);margin-top:3.5rem;padding-top:1.5rem;font-size:.95rem;color:var(--ink-2)}
 footer h2{font-size:1.1rem;color:var(--ink)}
 a{color:var(--accent)}
-@media (max-width:40rem){th,td{padding:.35rem .4rem}thead th{white-space:normal}}
+@media (max-width:40rem){th,td{padding:.35rem .4rem}thead th{white-space:normal}
+tbody th{white-space:normal;min-width:9rem}}
 """
 
 
@@ -624,23 +760,32 @@ def render(F):
     noise3 = rob_acc(F, "cnn_main", "gaussian_noise", 3)
     raw_noise3 = rob_acc(F, "svm_raw", "gaussian_noise", 3)
     n_train = int(F["dist"].loc["Total", "train_n"])
+    nonai = {r["key"]: r for r in F["nonai"]["rows"]}
+    people, cnn_row, rules_acc = nonai["people"], nonai["cnn"], F["rules"]["acc"]
 
     summary = f"""
 <div class="summary">
 <h2>Summary</h2>
 <ol>
-<li><a href="#q1">Accuracy.</a> The CNN scores {pct(T['cnn_main_test_acc_mean'])} on the official
+<li><a href="#q1">Non-AI approaches.</a> Hand-written rules reach only {pct(rules_acc)}. People
+reach about {pct(people['acc'])} in published studies, slightly above the CNN, but labeling
+10,000 images by hand takes roughly {hours(people['seconds_10k'])}; the CNN takes
+{hours(cnn_row['seconds_10k'])}.</li>
+<li><a href="#q2">Accuracy.</a> The CNN scores {pct(T['cnn_main_test_acc_mean'])} on the official
 test set against {pct(m['svm_hog_color']['test_acc'])} for the best SVM, a gap of
 {pp(gap['diff'])} {ci(gap['ci_low'], gap['ci_high'])}, and it is ahead in every class.</li>
-<li><a href="#q2">Representations.</a> The CNN's features separate the classes well enough for a
+<li><a href="#q3">Representations.</a> The CNN's features separate the classes well enough for a
 linear rule ({pct(probes[-1]['val_acc'])} on validation), and with only {num(beat_full.train_images)} training
 images it beats an SVM trained on all {num(full.train_images)}.</li>
-<li><a href="#q3">Limits.</a> Under strong noise the CNN falls to {pct(noise3)}, below the
+<li><a href="#q4">Limits.</a> Under strong noise the CNN falls to {pct(noise3)}, below the
 raw-pixel SVM ({pct(raw_noise3)}), while still reporting {pct(n3.mean_conf, 0)} confidence. It
 holds up far better than the SVMs under shifts, rotation, occlusion and lighting changes.</li>
 </ol>
 </div>"""
 
+    sources = "".join(
+        f'<li>{escape(v["citation"])} <a href="{escape(v["url"])}">{escape(v["url"])}</a></li>'
+        for k, v in F["human"].items() if not k.startswith("_"))
     footer = f"""
 <footer>
 <h2>Reproducing this page</h2>
@@ -650,6 +795,8 @@ split, features, models, analyses and this page. The CNNs were trained on an App
 (PyTorch, MPS) with batch size {BATCH_SIZE}. The split indices and the checksums of the frozen
 models are committed, so the exact test-set models can be verified. The
 <a href="{REPO_URL}#readme">README</a> documents each stage in more detail.</p>
+<h2>Sources for the human results</h2>
+<ul>{sources}</ul>
 </footer>"""
 
     return f"""<!doctype html>
@@ -658,7 +805,7 @@ models are committed, so the exact test-set models can be verified. The
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learned vs hand-designed features on CIFAR-10</title>
-<meta name="description" content="An SVM on hand-designed features against a CNN on CIFAR-10: how much learned features add, why, and where they fail.">
+<meta name="description" content="Hand-written rules, people, an SVM and a CNN on CIFAR-10: how much learned features add, why, and where they fail.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -670,13 +817,15 @@ models are committed, so the exact test-set models can be verified. The
 <h1>Learned vs hand-designed features on CIFAR-10: what a CNN gains and where it breaks</h1>
 <p class="dek">An SVM on hand-designed features against a small convolutional network, both
 trained on the same {num(n_train)} images and scored once on the {num(T['n_test'])} official
-test images.</p>
+test images, and both compared with two non-AI approaches: hand-written rules and people labeling
+by hand.</p>
 {summary}
 </header>
 {data_section(F)}
 {q1(F)}
-{q2(F)}
-{q3(F)}
+{q_accuracy(F)}
+{q_representations(F)}
+{q_limits(F)}
 {footer}
 </main>
 </body>

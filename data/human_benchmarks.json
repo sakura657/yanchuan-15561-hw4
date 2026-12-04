@@ -1,0 +1,45 @@
+{
+  "_about": "Published results of people labeling CIFAR-10 test images by hand. Only values stated in each source are recorded here; derived values (seconds per image, hours and cost for 10,000 images) are computed in src/non_ai_comparison.py. Retrieved 2026-12-04.",
+  "ho_phuoc_2018": {
+    "citation": "Ho-Phuoc, T. (2018). CIFAR10 to Compare Visual Recognition Performance between Deep Neural Networks and Humans. arXiv:1811.07270.",
+    "url": "https://arxiv.org/abs/1811.07270",
+    "same_test_images_as_ours": true,
+    "test_images": 10000,
+    "participants": 60,
+    "images_per_participant": 1000,
+    "labels_per_image": 6,
+    "accuracy_pct": 93.91,
+    "accuracy_sd_pct": 1.52,
+    "time_limit": "none",
+    "timing_reported": false,
+    "notes": "Students used a Matlab interface showing one image at a time, after studying training images. They could pause every 50 images, and one person's 1,000 images could span a few days. The per-class chart (Figure 4) shows cat as the hardest class for people, at roughly 85% (read from the figure)."
+  },
+  "cifar10h_2019": {
+    "citation": "Peterson, J. C., Battleday, R. M., Griffiths, T. L., & Russakovsky, O. (2019). Human uncertainty makes classification more robust. ICCV 2019. arXiv:1908.07086.",
+    "url": "https://arxiv.org/abs/1908.07086",
+    "data_url": "https://github.com/jcpeterson/cifar-10h",
+    "same_test_images_as_ours": true,
+    "test_images": 10000,
+    "platform": "Amazon Mechanical Turk",
+    "participants": 2571,
+    "images_per_participant": 200,
+    "attention_checks_per_participant": 10,
+    "total_judgments": 511400,
+    "labels_per_image_mean": 51,
+    "mean_session_minutes": 15,
+    "pay_usd_per_participant": 1.50,
+    "instructions": "categorize each image as quickly and accurately as possible, with no time limit",
+    "accuracy_reported": false,
+    "notes": "The session time also covers a short practice phase and the 10 attention checks, so 15 minutes / 200 images is an upper bound on time per image. Participants scoring below 75% on attention checks (14) were excluded."
+  },
+  "karpathy_2011": {
+    "citation": "Karpathy, A. (2011, April 27). Lessons learned from manually classifying CIFAR-10. Blog post.",
+    "url": "http://karpathy.github.io/2011/04/27/manually-classifying-cifar10/",
+    "same_test_images_as_ours": null,
+    "images": 400,
+    "participants": 1,
+    "accuracy_pct": 94,
+    "accuracy_is_approximate": true,
+    "timing_reported": false
+  }
+}

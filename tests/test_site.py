@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from build_site import FIGURES, build, pct, pp  # noqa: E402
-from config import OUTPUT_DIR  # noqa: E402
+from config import OUTPUT_DIR, ROOT  # noqa: E402
 
 
 def _body_text(html):
@@ -40,3 +40,13 @@ def test_headline_numbers_match_the_results_file(tmp_path):
     assert pct(t["cnn_main_test_acc_mean"]) in html
     assert pct(best_svm["test_acc"]) in html
     assert pp(gap["diff"]) in html
+
+
+def test_non_ai_numbers_match_their_sources(tmp_path):
+    html = build(tmp_path).read_text()
+    rules = json.loads((OUTPUT_DIR / "final" / "rule_baseline_test.json").read_text())
+    human = json.loads((ROOT / "data" / "human_benchmarks.json").read_text())
+    assert 'id="q1"' in html and 'id="q4"' in html
+    assert pct(rules["acc"]) in html
+    assert f"{human['ho_phuoc_2018']['accuracy_pct']:.1f}%" in html
+    assert "arxiv.org/abs/1811.07270" in html and "arxiv.org/abs/1908.07086" in html

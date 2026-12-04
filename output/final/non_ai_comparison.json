@@ -1,0 +1,57 @@
+{
+  "n_images": 10000,
+  "human_estimates": {
+    "seconds_per_image": 4.5,
+    "hours_for_10k": 12.5,
+    "usd_per_image": 0.0075,
+    "usd_for_10k": 75.0
+  },
+  "cpu": "Apple M1 Pro",
+  "rows": [
+    {
+      "key": "chance",
+      "approach": "Random guessing",
+      "kind": "non-AI",
+      "acc": 0.1,
+      "acc_sd": null,
+      "seconds_10k": null,
+      "source": "10 balanced classes"
+    },
+    {
+      "key": "rules",
+      "approach": "Hand-written rules",
+      "kind": "non-AI",
+      "acc": 0.2198,
+      "acc_sd": null,
+      "seconds_10k": 0.18866391701158136,
+      "source": "this project (rule_baseline.py), CPU, 1 core"
+    },
+    {
+      "key": "people",
+      "approach": "People labeling by hand",
+      "kind": "non-AI",
+      "acc": 0.9390999999999999,
+      "acc_sd": 0.0152,
+      "seconds_10k": 45000.0,
+      "source": "accuracy: Ho-Phuoc (2018); time: derived from CIFAR-10H (2019)"
+    },
+    {
+      "key": "svm",
+      "approach": "SVM, HOG + color features",
+      "kind": "ML",
+      "acc": 0.6693,
+      "acc_sd": null,
+      "seconds_10k": 15.043895542039536,
+      "source": "this project, CPU, 8 parallel jobs, with feature extraction"
+    },
+    {
+      "key": "cnn",
+      "approach": "CNN (learned features)",
+      "kind": "ML",
+      "acc": 0.9278666666666667,
+      "acc_sd": 0.0020132891827388728,
+      "seconds_10k": 1.075291124987416,
+      "source": "this project; accuracy: mean of 3 seeds; time: seed 561 on MPS (Apple GPU)"
+    }
+  ]
+}

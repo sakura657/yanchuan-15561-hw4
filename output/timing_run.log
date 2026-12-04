@@ -1,0 +1,4 @@
+rules                    0.19 s  (53,004 img/s)  acc 0.2198
+svm_hog_color           15.04 s  (665 img/s)  acc 0.6693
+cnn_main_seed561         1.08 s  (9,300 img/s)  acc 0.9260
+-> output/final/timing.json

@@ -1,0 +1,6 @@
+approach,kind,acc,acc_sd,seconds_10k,source
+Random guessing,non-AI,0.1,,,10 balanced classes
+Hand-written rules,non-AI,0.2198,,0.18866391701158136,"this project (rule_baseline.py), CPU, 1 core"
+People labeling by hand,non-AI,0.9390999999999999,0.0152,45000.0,accuracy: Ho-Phuoc (2018); time: derived from CIFAR-10H (2019)
+"SVM, HOG + color features",ML,0.6693,,15.043895542039536,"this project, CPU, 8 parallel jobs, with feature extraction"
+CNN (learned features),ML,0.9278666666666667,0.0020132891827388728,1.075291124987416,this project; accuracy: mean of 3 seeds; time: seed 561 on MPS (Apple GPU)

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learned vs hand-designed features on CIFAR-10</title>
-<meta name="description" content="An SVM on hand-designed features against a CNN on CIFAR-10: how much learned features add, why, and where they fail.">
+<meta name="description" content="Hand-written rules, people, an SVM and a CNN on CIFAR-10: how much learned features add, why, and where they fail.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -55,7 +55,8 @@ summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-of
 footer{border-top:1px solid var(--rule);margin-top:3.5rem;padding-top:1.5rem;font-size:.95rem;color:var(--ink-2)}
 footer h2{font-size:1.1rem;color:var(--ink)}
 a{color:var(--accent)}
-@media (max-width:40rem){th,td{padding:.35rem .4rem}thead th{white-space:normal}}
+@media (max-width:40rem){th,td{padding:.35rem .4rem}thead th{white-space:normal}
+tbody th{white-space:normal;min-width:9rem}}
 </style>
 </head>
 <body>
@@ -64,18 +65,23 @@ a{color:var(--accent)}
 <h1>Learned vs hand-designed features on CIFAR-10: what a CNN gains and where it breaks</h1>
 <p class="dek">An SVM on hand-designed features against a small convolutional network, both
 trained on the same 45,000 images and scored once on the 10,000 official
-test images.</p>
+test images, and both compared with two non-AI approaches: hand-written rules and people labeling
+by hand.</p>
 
 <div class="summary">
 <h2>Summary</h2>
 <ol>
-<li><a href="#q1">Accuracy.</a> The CNN scores 92.8% on the official
+<li><a href="#q1">Non-AI approaches.</a> Hand-written rules reach only 22.0%. People
+reach about 93.9% in published studies, slightly above the CNN, but labeling
+10,000 images by hand takes roughly 12.5 hours; the CNN takes
+1.1 s.</li>
+<li><a href="#q2">Accuracy.</a> The CNN scores 92.8% on the official
 test set against 66.9% for the best SVM, a gap of
 +25.9 points <span class="ci">[25.0, 26.7]</span>, and it is ahead in every class.</li>
-<li><a href="#q2">Representations.</a> The CNN's features separate the classes well enough for a
+<li><a href="#q3">Representations.</a> The CNN's features separate the classes well enough for a
 linear rule (93.2% on validation), and with only 5,000 training
 images it beats an SVM trained on all 45,000.</li>
-<li><a href="#q3">Limits.</a> Under strong noise the CNN falls to 13.7%, below the
+<li><a href="#q4">Limits.</a> Under strong noise the CNN falls to 13.7%, below the
 raw-pixel SVM (55.3%), while still reporting 79% confidence. It
 holds up far better than the SVMs under shifts, rotation, occlusion and lighting changes.</li>
 </ol>
@@ -91,13 +97,76 @@ holds up far better than the SVMs under shifts, rotation, occlusion and lighting
   <p>All design choices (features, SVM settings, CNN learning rate and weight decay, temperature
   scaling) were made on the validation set. The 16 final models were then
   frozen, with SHA-256 checksums committed to the repository on 2026-12-04, and only
-  then scored on the test set, once. Validation-only analyses are labeled as such below.</p>
+  then scored on the test set, once. The hand-written rule baseline in Q1 was added afterwards;
+  its rules were committed before they were scored on the test set, also once. Validation-only
+  analyses are labeled as such below.</p>
   <figure class="narrow"><img src="figures/samples_per_class.png" alt="Ten random training images from each of the ten classes" width="1575" height="1650" loading="lazy"><figcaption>Ten random training images per class (seed 561). At 32&times;32 pixels, cats, dogs and deer are often hard to tell apart even for people.</figcaption></figure>
 </section>
 
 <section id="q1" aria-labelledby="q1-title">
   <p class="qnum">Q1</p>
-  <h2 id="q1-title">How much better is the CNN than a well-tuned SVM, and where does the gap come from?</h2>
+  <h2 id="q1-title">Is machine learning needed at all? How do non-AI approaches compare?</h2>
+  <h3>Why it matters</h3>
+  <p>Sorting photos into ten categories can be done without AI in two ways: write
+explicit rules, or have people label the images by hand. If either is good enough, a trained
+model adds cost and risk for nothing. This question checks whether machine learning is needed
+at all, and what it buys over each non-AI option.</p>
+  <h3>Approach</h3>
+  <ul>
+<li><strong>Hand-written rules (measured here).</strong> 9 if-then rules on seven simple
+image statistics a person can read off a photo: how blue the top and bottom of the image are,
+brightness at the top, greenness, color saturation, how many sharp edges there are, and how much
+the center stands out from the border. The thresholds are round numbers set by hand from the
+per-class medians on the training images; nothing was searched or fitted, so the rules contain no
+learning. The rules were drafted with the coding agent, written once, checked on validation
+(21.7%), committed, and only then scored on the test set.</li>
+<li><strong>People labeling by hand (published results).</strong> Two studies had people label
+the same 10,000 official test images. Ho-Phuoc (2018): 60
+students, 1,000 images each, so every image was labeled by
+6 people, with no time limit. CIFAR-10H (Peterson et al., 2019):
+2,571 Mechanical Turk workers, 200 images each,
+about 51 labels per image, in sessions that averaged
+15 minutes and paid $1.50. Neither study
+reports time per image, so it is derived from CIFAR-10H: 15 minutes for
+200 images is at most 4.5 seconds per
+image.</li>
+<li><strong>Trained models (measured here).</strong> The frozen best SVM and CNN, timed on all
+10,000 test images on the same laptop (Apple M1 Pro). The SVM time
+includes computing its features.</li>
+</ul>
+  <figure><img src="figures/non_ai_comparison.png" alt="Test accuracy against time to classify 10,000 images" width="1200" height="690" loading="lazy"><figcaption>Each approach's test accuracy against the time it needs for all 10,000 test images, on a log scale. People: accuracy from Ho-Phuoc (2018), time estimated from CIFAR-10H (2019).</figcaption></figure><div class="table-wrap"><table><caption>Non-AI approaches and trained models on the same 10,000 test images</caption><thead><tr><th scope="col">Approach</th><th scope="col">Type</th><th scope="col" class=num>Test accuracy</th><th scope="col" class=num>Time for 10,000 images</th></tr></thead><tbody><tr><th scope="row">Random guessing</th><td>non-AI</td><td class=num>10.0%</td><td class=num>&ndash;</td></tr><tr><th scope="row">Hand-written rules</th><td>non-AI</td><td class=num>22.0%</td><td class=num>0.2 s</td></tr><tr><th scope="row">SVM, HOG + color features</th><td>AI / ML</td><td class=num>66.9%</td><td class=num>15 s</td></tr><tr><th scope="row">CNN (learned features)</th><td>AI / ML</td><td class=num>92.8% <span class=ci>&plusmn; 0.2</span></td><td class=num>1.1 s</td></tr><tr><th scope="row">People labeling by hand</th><td>non-AI</td><td class=num>93.9% <span class=ci>&plusmn; 1.5</span></td><td class=num>12.5 hours <span class=ci>(estimate)</span></td></tr></tbody></table></div><div class="table-wrap wide"><table><caption>The 9 hand-written rules, on the test set</caption><thead><tr><th scope="col">Rule (checked in order; first match wins)</th><th scope="col">Predicts</th><th scope="col" class=num>Share of images</th><th scope="col" class=num>Right when it fires</th></tr></thead><tbody><tr><th scope="row">Blue upper third and blue lower third (sky over water)</th><td>ship</td><td class=num>12%</td><td class=num>33%</td></tr><tr><th scope="row">Blue upper third, lower third not blue (sky over land or plane body)</th><td>airplane</td><td class=num>11%</td><td class=num>17%</td></tr><tr><th scope="row">Many sharp edges, dull colors, bright upper third</th><td>truck</td><td class=num>8%</td><td class=num>26%</td></tr><tr><th scope="row">Many sharp edges, dull colors</th><td>automobile</td><td class=num>7%</td><td class=num>25%</td></tr><tr><th scope="row">Strong colors, dark upper third, fairly busy texture</th><td>frog</td><td class=num>9%</td><td class=num>27%</td></tr><tr><th scope="row">Greenish, smooth, brown/green ground</th><td>deer</td><td class=num>6%</td><td class=num>32%</td></tr><tr><th scope="row">Greenish and smooth</th><td>bird</td><td class=num>4%</td><td class=num>25%</td></tr><tr><th scope="row">Brown/green ground and an object that stands out from the border</th><td>horse</td><td class=num>8%</td><td class=num>23%</td></tr><tr><th scope="row">Bright upper third (light background)</th><td>dog</td><td class=num>17%</td><td class=num>11%</td></tr><tr><th scope="row">Otherwise</th><td>cat</td><td class=num>19%</td><td class=num>18%</td></tr></tbody></table></div>
+  <div class="answer">
+    <h3>Main finding</h3>
+    <p><strong>Hand-written rules barely beat guessing.</strong> They reach
+22.0% on the test set, about twice random guessing (10%) and
+far below the SVM (66.9%). Even the best rule ("blue upper third and blue lower third (sky over water)",
+predicting ship) is right only 33% of the time it
+fires. Simple color and layout cues overlap too much between classes.</p>
+<p><strong>People are slightly more accurate than the CNN, and far slower.</strong> Ho-Phuoc
+reports 93.9% &plusmn; 1.5 points for people, and Karpathy
+reported about 94% labeling 400 images himself. The CNN's
+92.8% is 1.1 points lower,
+within the &plusmn; range the study reports. But labeling the
+10,000 test images by hand would take roughly 12.5 hours of
+work (about $75 at CIFAR-10H's pay, for a single label per image), while
+the CNN takes 1.1 s: roughly 40,000 times faster.
+Cat is the hardest class for the CNN (83.9%)
+and, in Ho-Phuoc's per-class chart, for people too.</p>
+    <h3>What it means</h3>
+    <p>Rules are not a real option for this task: what separates a cat from a dog
+or a deer is shape and texture, which no short list of color thresholds captures. People are the
+accuracy reference, but at hours per ten thousand images they do not scale. The CNN gets within
+about a point of people at a tiny fraction of the time, which is the case for machine learning
+here. A natural design is to let the CNN label everything and send its least confident images to
+a person; Q4 shows that this hand-off would need care, because the CNN stays confident on noisy
+or blurred images.</p>
+  </div>
+  <details class="caveats"><summary>Caveats</summary><ul><li>The human results are published numbers, not measured here. Their conditions (interface, practice, image size, no time limit) differ from each other and from a production setting.</li><li>Time per image comes from CIFAR-10H's average session (15 minutes for 200 images, including practice and attention checks), so it is an upper bound; Ho-Phuoc's accuracy and CIFAR-10H's timing come from different people.</li><li>The cost uses CIFAR-10H's crowd pay ($1.50 per 200 images). Real labeling costs vary widely, and Ho-Phuoc used 6 people per image.</li><li>Model times are for classifying only. They exclude training (about 14 minutes per CNN run here) and the time spent designing and tuning each approach, including writing the rules.</li><li>Karpathy's 94% is approximate, from one person, and the post does not say which 400 images he labeled.</li></ul></details>
+</section>
+
+<section id="q2" aria-labelledby="q2-title">
+  <p class="qnum">Q2</p>
+  <h2 id="q2-title">How much better is the CNN than a well-tuned SVM, and where does the gap come from?</h2>
   <h3>Why it matters</h3>
   <p>Hand-designed features are cheap to explain and need no GPU. A CNN learns its own
 features but is harder to inspect. The first question is whether learning the features is worth
@@ -139,16 +208,16 @@ everything the SVM gets, and far more.</p>
     <p>On this task, fixed features cap accuracy at about two thirds, even with a
 tuned nonlinear kernel. The extra cost of the CNN is modest here: one training run took
 14 minutes on a laptop GPU, while fitting the best SVM took 8
-minutes on the CPU (not counting feature extraction and tuning). Q2 shows that the gap comes
+minutes on the CPU (not counting feature extraction and tuning). Q3 shows that the gap comes
 from the features rather than the classifier: a plain linear rule on the CNN's features beats the
 RBF kernel on hand-designed ones.</p>
   </div>
   <details class="caveats"><summary>Caveats</summary><ul><li>Only 3 CNN seeds; the spread (&plusmn;0.2 points) is a rough guide, not a full picture of training variance.</li><li>Retraining the CNN on other hardware gives slightly different weights, so a rebuild differs by a few tenths of a point. The frozen checksums identify the exact models scored here.</li><li>SVM predictions take the class with the highest decision score. scikit-learn's default <code>predict</code> breaks ties differently and disagrees on about 2% of images.</li><li>The agreement table uses one CNN seed (561) and validation images.</li></ul></details>
 </section>
 
-<section id="q2" aria-labelledby="q2-title">
-  <p class="qnum">Q2</p>
-  <h2 id="q2-title">What does the CNN learn that hand-designed features don't?</h2>
+<section id="q3" aria-labelledby="q3-title">
+  <p class="qnum">Q3</p>
+  <h2 id="q3-title">What does the CNN learn that hand-designed features don't?</h2>
   <h3>Why it matters</h3>
   <p>If the CNN wins because of its learned features, those features should separate
 the classes better, keep working with less data, and use information (such as color and shape)
@@ -193,14 +262,14 @@ memorizes the training set (100.0%) and drops to
 classifier on top: they keep shape information that survives without color, and they separate
 classes well enough for a linear rule. They are also learned efficiently, so a CNN is worth trying
 even with a few thousand labeled images. The other side is that these features are only as good
-as the training data and augmentation they come from, which is where Q3 looks next.</p>
+as the training data and augmentation they come from, which is where Q4 looks next.</p>
   </div>
-  <details class="caveats"><summary>Caveats</summary><ul><li>Probes, t-SNE and the grayscale and augmentation results use the validation set.</li><li>Each data-efficiency point is a single run. The 1,000-image CNN is also badly overconfident (Q3).</li><li>t-SNE is a visual aid; cluster sizes and gaps between clusters do not have a precise meaning.</li></ul></details>
+  <details class="caveats"><summary>Caveats</summary><ul><li>Probes, t-SNE and the grayscale and augmentation results use the validation set.</li><li>Each data-efficiency point is a single run. The 1,000-image CNN is also badly overconfident (Q4).</li><li>t-SNE is a visual aid; cluster sizes and gaps between clusters do not have a precise meaning.</li></ul></details>
 </section>
 
-<section id="q3" aria-labelledby="q3-title">
-  <p class="qnum">Q3</p>
-  <h2 id="q3-title">Where do learned representations fail?</h2>
+<section id="q4" aria-labelledby="q4-title">
+  <p class="qnum">Q4</p>
+  <h2 id="q4-title">Where do learned representations fail?</h2>
   <h3>Why it matters</h3>
   <p>Real images are blurry, noisy, badly lit or partly hidden. A model that is
 accurate on clean benchmark images can still fail on these, and a model that fails while sounding
@@ -271,6 +340,8 @@ split, features, models, analyses and this page. The CNNs were trained on an App
 (PyTorch, MPS) with batch size 128. The split indices and the checksums of the frozen
 models are committed, so the exact test-set models can be verified. The
 <a href="https://github.com/sakura657/yanchuan-15561-hw4#readme">README</a> documents each stage in more detail.</p>
+<h2>Sources for the human results</h2>
+<ul><li>Ho-Phuoc, T. (2018). CIFAR10 to Compare Visual Recognition Performance between Deep Neural Networks and Humans. arXiv:1811.07270. <a href="https://arxiv.org/abs/1811.07270">https://arxiv.org/abs/1811.07270</a></li><li>Peterson, J. C., Battleday, R. M., Griffiths, T. L., &amp; Russakovsky, O. (2019). Human uncertainty makes classification more robust. ICCV 2019. arXiv:1908.07086. <a href="https://arxiv.org/abs/1908.07086">https://arxiv.org/abs/1908.07086</a></li><li>Karpathy, A. (2011, April 27). Lessons learned from manually classifying CIFAR-10. Blog post. <a href="http://karpathy.github.io/2011/04/27/manually-classifying-cifar10/">http://karpathy.github.io/2011/04/27/manually-classifying-cifar10/</a></li></ul>
 </footer>
 </main>
 </body>

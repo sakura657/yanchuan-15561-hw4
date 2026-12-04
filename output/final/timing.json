@@ -1,0 +1,27 @@
+{
+  "n_images": 10000,
+  "cpu": "Apple M1 Pro",
+  "torch": "2.15.0",
+  "repeats": 3,
+  "models": {
+    "rules": {
+      "seconds": 0.18866391701158136,
+      "acc": 0.2198,
+      "device": "CPU, 1 core",
+      "images_per_second": 53004.306061270516
+    },
+    "svm_hog_color": {
+      "seconds": 15.043895542039536,
+      "acc": 0.6693,
+      "device": "CPU, 8 parallel jobs",
+      "note": "includes HOG and color feature extraction",
+      "images_per_second": 664.7214461211472
+    },
+    "cnn_main_seed561": {
+      "seconds": 1.075291124987416,
+      "acc": 0.926,
+      "device": "MPS (Apple GPU)",
+      "images_per_second": 9299.807063986536
+    }
+  }
+}
