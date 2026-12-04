@@ -1,0 +1,51 @@
+RBF SVM, raw pixels                           val 0.5682  test 0.5611 [0.5515, 0.5708]
+RBF SVM, HOG                                  val 0.6368  test 0.6364 [0.6264, 0.6457]
+RBF SVM, HOG + color                          val 0.6714  test 0.6693 [0.6599, 0.6784]
+Linear SVM, raw pixels                        val 0.3890  test 0.3950 [0.3853, 0.4049]
+Linear SVM, HOG                               val 0.5126  test 0.4935 [0.4841, 0.5027]
+Linear SVM, HOG + color                       val 0.5592  test 0.5476 [0.5374, 0.5570]
+CNN seed 561                                  val 0.9314  test 0.9260 [0.9207, 0.9310]
+CNN seed 562                                  val 0.9334  test 0.9276 [0.9223, 0.9325]
+CNN seed 563                                  val 0.9314  test 0.9300 [0.9249, 0.9351]
+CNN, no augmentation                          val 0.8804  test 0.8640 [0.8572, 0.8708]
+CNN, 1,000 training images                    val 0.5492  test 0.5453 [0.5359, 0.5550]
+CNN, 5,000 training images                    val 0.8052  test 0.8009 [0.7927, 0.8087]
+CNN, 15,000 training images                   val 0.8990  test 0.8902 [0.8840, 0.8963]
+RBF SVM, HOG + color, 1,000 training images   val 0.4524  test 0.4442 [0.4347, 0.4543]
+RBF SVM, HOG + color, 5,000 training images   val 0.5522  test 0.5517 [0.5419, 0.5612]
+RBF SVM, HOG + color, 15,000 training images  val 0.6196  test 0.6220 [0.6122, 0.6314]
+CNN 3 seeds: 0.9279 +/- 0.0020; minus HOG+color SVM: {'diff': 0.2585666666666666, 'ci_low': 0.2496666666666666, 'ci_high': 0.2674350000000001}
+                 model   temperature      T    acc  mean_conf    ece    nll
+      cnn_main_seed561          none 1.0000 0.9260     0.9606 0.0346 0.2438
+      cnn_main_seed561 fitted on val 1.4041 0.9260     0.9359 0.0101 0.2189
+      cnn_main_seed562          none 1.0000 0.9276     0.9614 0.0339 0.2535
+      cnn_main_seed562 fitted on val 1.4228 0.9276     0.9357 0.0107 0.2247
+      cnn_main_seed563          none 1.0000 0.9300     0.9599 0.0301 0.2312
+      cnn_main_seed563 fitted on val 1.4097 0.9300     0.9343 0.0078 0.2108
+     cnn_noaug_seed561          none 1.0000 0.8640     0.9225 0.0587 0.4580
+     cnn_noaug_seed561 fitted on val 1.3863 0.8640     0.8808 0.0182 0.4160
+cnn_subset1000_seed561          none 1.0000 0.5453     0.8043 0.2590 1.8137
+cnn_subset1000_seed561 fitted on val 2.0365 0.5453     0.5803 0.0415 1.4023
+test gaussian_noise 1: svm_raw=0.562  svm_hog=0.510  svm_hog_color=0.567  cnn_main_seed561=0.755  cnn_main_seed562=0.764  cnn_main_seed563=0.731  cnn_noaug_seed561=0.762
+test gaussian_noise 2: svm_raw=0.559  svm_hog=0.312  svm_hog_color=0.399  cnn_main_seed561=0.346  cnn_main_seed562=0.363  cnn_main_seed563=0.322  cnn_noaug_seed561=0.507
+test gaussian_noise 3: svm_raw=0.553  svm_hog=0.154  svm_hog_color=0.188  cnn_main_seed561=0.137  cnn_main_seed562=0.138  cnn_main_seed563=0.136  cnn_noaug_seed561=0.200
+test gaussian_blur 1: svm_raw=0.560  svm_hog=0.616  svm_hog_color=0.654  cnn_main_seed561=0.914  cnn_main_seed562=0.909  cnn_main_seed563=0.912  cnn_noaug_seed561=0.841
+test gaussian_blur 2: svm_raw=0.552  svm_hog=0.480  svm_hog_color=0.539  cnn_main_seed561=0.413  cnn_main_seed562=0.386  cnn_main_seed563=0.386  cnn_noaug_seed561=0.485
+test gaussian_blur 3: svm_raw=0.534  svm_hog=0.346  svm_hog_color=0.407  cnn_main_seed561=0.201  cnn_main_seed562=0.219  cnn_main_seed563=0.205  cnn_noaug_seed561=0.289
+test low_contrast 1: svm_raw=0.494  svm_hog=0.637  svm_hog_color=0.657  cnn_main_seed561=0.919  cnn_main_seed562=0.918  cnn_main_seed563=0.921  cnn_noaug_seed561=0.853
+test low_contrast 2: svm_raw=0.374  svm_hog=0.636  svm_hog_color=0.644  cnn_main_seed561=0.892  cnn_main_seed562=0.887  cnn_main_seed563=0.886  cnn_noaug_seed561=0.821
+test low_contrast 3: svm_raw=0.243  svm_hog=0.637  svm_hog_color=0.622  cnn_main_seed561=0.745  cnn_main_seed562=0.735  cnn_main_seed563=0.721  cnn_noaug_seed561=0.659
+test brightness 1: svm_raw=0.518  svm_hog=0.632  svm_hog_color=0.659  cnn_main_seed561=0.922  cnn_main_seed562=0.923  cnn_main_seed563=0.924  cnn_noaug_seed561=0.857
+test brightness 2: svm_raw=0.414  svm_hog=0.626  svm_hog_color=0.639  cnn_main_seed561=0.910  cnn_main_seed562=0.908  cnn_main_seed563=0.909  cnn_noaug_seed561=0.844
+test brightness 3: svm_raw=0.297  svm_hog=0.601  svm_hog_color=0.595  cnn_main_seed561=0.884  cnn_main_seed562=0.874  cnn_main_seed563=0.882  cnn_noaug_seed561=0.814
+test translation 1: svm_raw=0.515  svm_hog=0.579  svm_hog_color=0.622  cnn_main_seed561=0.923  cnn_main_seed562=0.924  cnn_main_seed563=0.925  cnn_noaug_seed561=0.852
+test translation 2: svm_raw=0.429  svm_hog=0.428  svm_hog_color=0.475  cnn_main_seed561=0.903  cnn_main_seed562=0.906  cnn_main_seed563=0.902  cnn_noaug_seed561=0.795
+test translation 3: svm_raw=0.349  svm_hog=0.291  svm_hog_color=0.354  cnn_main_seed561=0.860  cnn_main_seed562=0.865  cnn_main_seed563=0.855  cnn_noaug_seed561=0.703
+test rotation 1: svm_raw=0.530  svm_hog=0.563  svm_hog_color=0.605  cnn_main_seed561=0.888  cnn_main_seed562=0.881  cnn_main_seed563=0.887  cnn_noaug_seed561=0.819
+test rotation 2: svm_raw=0.470  svm_hog=0.404  svm_hog_color=0.466  cnn_main_seed561=0.793  cnn_main_seed562=0.777  cnn_main_seed563=0.788  cnn_noaug_seed561=0.706
+test rotation 3: svm_raw=0.407  svm_hog=0.287  svm_hog_color=0.334  cnn_main_seed561=0.614  cnn_main_seed562=0.598  cnn_main_seed563=0.605  cnn_noaug_seed561=0.528
+test occlusion 1: svm_raw=0.552  svm_hog=0.609  svm_hog_color=0.648  cnn_main_seed561=0.902  cnn_main_seed562=0.904  cnn_main_seed563=0.903  cnn_noaug_seed561=0.832
+test occlusion 2: svm_raw=0.527  svm_hog=0.530  svm_hog_color=0.568  cnn_main_seed561=0.833  cnn_main_seed562=0.836  cnn_main_seed563=0.843  cnn_noaug_seed561=0.750
+test occlusion 3: svm_raw=0.470  svm_hog=0.402  svm_hog_color=0.447  cnn_main_seed561=0.700  cnn_main_seed562=0.704  cnn_main_seed563=0.706  cnn_noaug_seed561=0.608
+Wrote output/final/test_results.json
+exit 0

@@ -1,0 +1,2 @@
+output/final/test_results.json exists: the test set was already evaluated. Use --rerun to recompute.
+exit 1

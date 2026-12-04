@@ -1,0 +1,6 @@
+series,mean_retention_level1,mean_retention_level2,mean_retention_level3
+cnn_main,0.9571,0.7795,0.6356
+cnn_noaug_seed561,0.9615,0.8112,0.6284
+svm_hog,0.9306,0.7666,0.6099
+svm_hog_color,0.9419,0.7963,0.6288
+svm_raw,0.9501,0.8466,0.7267

@@ -1,0 +1,11 @@
+model,temperature,T,acc,mean_conf,ece,nll
+cnn_main_seed561,none,1.0,0.926,0.9606,0.0346,0.2438
+cnn_main_seed561,fitted on val,1.4041,0.926,0.9359,0.0101,0.2189
+cnn_main_seed562,none,1.0,0.9276,0.9614,0.0339,0.2535
+cnn_main_seed562,fitted on val,1.4228,0.9276,0.9357,0.0107,0.2247
+cnn_main_seed563,none,1.0,0.93,0.9599,0.0301,0.2312
+cnn_main_seed563,fitted on val,1.4097,0.93,0.9343,0.0078,0.2108
+cnn_noaug_seed561,none,1.0,0.864,0.9225,0.0587,0.458
+cnn_noaug_seed561,fitted on val,1.3863,0.864,0.8808,0.0182,0.416
+cnn_subset1000_seed561,none,1.0,0.5453,0.8043,0.259,1.8137
+cnn_subset1000_seed561,fitted on val,2.0365,0.5453,0.5803,0.0415,1.4023

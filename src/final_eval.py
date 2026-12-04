@@ -107,7 +107,7 @@ def plot_test_accuracy(summary, path):
     ax.set_yticks(y, s.label, fontsize=9)
     ax.set_xlabel("Accuracy (%)")
     ax.set_title("Final evaluation on the 10,000 official test images", fontsize=11)
-    ax.legend(frameon=False, loc="lower right", fontsize=8)
+    ax.legend(frameon=False, loc="center", fontsize=8)
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(axis="x", color="#e6e5e0", linewidth=0.6)
     ax.set_axisbelow(True)
@@ -234,7 +234,7 @@ def main():
         {f"CNN seed {SEED}, raw softmax": calib_stats(logits_te[key], y_te),
          f"CNN seed {SEED}, temperature {t:.2f}": calib_stats(logits_te[key], y_te, t),
          "CNN, 1,000 training images": calib_stats(logits_te[f"cnn_subset1000_seed{SEED}"], y_te)},
-        FIG_DIR / "reliability_test.png")
+        FIG_DIR / "reliability_test.png", split="test")
 
     # Corruption suite on test.
     rob_rows = [{"model": k, "corruption": "clean", "level": 0, "acc": float((preds_te[k] == y_te).mean())}

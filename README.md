@@ -4,9 +4,30 @@ This project compares a traditional machine learning baseline (an SVM) with a co
 neural network (CNN) on CIFAR-10. Accuracy is only part of the comparison. The main question is
 what learned visual representations add over fixed features, and where they still fail.
 
-**Status:** stages 1–3 (data, SVM baseline, CNN) are done. Stage 4 (limitations: robustness,
-calibration, failure cases; then the one final test-set evaluation) is next. The test set has not
-been used yet; every number below is on the 5,000-image validation set.
+**Status:** all four stages are done. Stages 1–3 and stage 4 part 1 use only the 5,000-image
+validation set. The 10,000 test images were used once, at the end, on frozen models (stage 4
+part 2).
+
+## Final results (official test set)
+
+| Model | Validation | Test [95% bootstrap CI] |
+|---|---|---|
+| Linear SVM, raw pixels | 38.9% | 39.5% [38.5, 40.5] |
+| Linear SVM, HOG + color | 55.9% | 54.8% [53.7, 55.7] |
+| RBF SVM, raw pixels | 56.8% | 56.1% [55.2, 57.1] |
+| RBF SVM, HOG | 63.7% | 63.6% [62.6, 64.6] |
+| RBF SVM, HOG + color (best SVM) | 67.1% | 66.9% [66.0, 67.8] |
+| CNN without augmentation | 88.0% | 86.4% [85.7, 87.1] |
+| **CNN, 3 seeds** | 93.2% ± 0.1 | **92.8% ± 0.2** (92.6, 92.8, 93.0) |
+
+The CNN beats the best SVM by **25.9 points** on the same test images (paired bootstrap 95% CI
+25.0 to 26.7). Every model's test accuracy is within 2 points of its validation accuracy, so the
+validation results in the sections below carry over. Source: `output/tables/test_summary.csv`,
+`output/final/test_results.json`.
+
+In one sentence: learned features are far more accurate and more invariant to shifts, rotations,
+occlusion and lighting, but on CIFAR-10 they are *less* robust than raw pixels to noise and blur,
+and they stay confident while they fail.
 
 ## Data
 
@@ -175,6 +196,103 @@ What this shows about learned representations:
   the CPU. The CNN is the slower model to train here, but it predicts without comparing each image
   to ~40k stored support vectors.
 
+## Stage 4: limitations and final evaluation
+
+### Part 1: where the models break (validation set, `src/limitations.py`)
+
+**Robustness.** Seven corruptions at three severities (`src/corruptions.py`), seeded so every
+model sees exactly the same images. Levels 1–2 are roughly in the range of the common CIFAR-10-C
+benchmark, and level 3 goes beyond it. Accuracy at the strongest level, **on the test set**
+(validation gives the same picture within about 1.5 points):
+
+| Corruption (level 3) | CNN (3 seeds) | CNN, no aug. | HOG + color SVM | HOG SVM | Raw-pixel SVM |
+|---|---|---|---|---|---|
+| none (clean) | 92.8% | 86.4% | 66.9% | 63.6% | 56.1% |
+| Gaussian noise σ = 0.16 | 13.7% | 20.0% | 18.8% | 15.4% | **55.3%** |
+| Gaussian blur σ = 1.5 px | 20.8% | 28.9% | 40.7% | 34.6% | **53.4%** |
+| Contrast × 0.3 | **73.4%** | 65.9% | 62.2% | 63.7% | 24.3% |
+| Brightness + 0.3 | **88.0%** | 81.4% | 59.5% | 60.1% | 29.7% |
+| Shift 6 px | **86.0%** | 70.3% | 35.4% | 29.1% | 34.9% |
+| Rotation 30° | **60.6%** | 52.8% | 33.4% | 28.7% | 40.8% |
+| 14-px gray occluder | **70.3%** | 60.8% | 44.7% | 40.2% | 47.0% |
+
+Source: `output/tables/robustness_test.csv` and `robustness_val.csv`; figures
+`output/figures/robustness_{accuracy,retention}_{val,test}.png` and `corruption_examples.png`.
+
+- **Geometric and lighting changes: the CNN wins clearly.** A 6-pixel shift costs the CNN 7 points
+  and the SVMs 21–35. Augmentation is part of that: the CNN trained without it loses 16 points on
+  the same shift. Rotation was never in the augmentation, and the CNN loses 32 points at 30°, but
+  it still stays above every SVM.
+- **Contrast and brightness: hand-designed normalization works too.** HOG normalizes local
+  contrast by construction and barely moves (63.6% → 63.7%). The raw-pixel SVM collapses (56.1% →
+  24.3%), because its features are the pixel values themselves.
+- **Noise and blur: the learned features break first.** The CNN falls from 91.2% to 39.5% when
+  blur goes from σ = 0.5 to 1 px, and to 13.7% (near chance) under strong noise. The raw-pixel
+  SVM hardly changes, because its PCA keeps only smooth, large-scale components and so filters
+  out pixel noise and fine detail. HOG, built on fine edges, fails like the CNN. So the CNN's
+  accuracy depends on high-frequency detail that noise destroys and blur removes.
+- **Augmentation trades one robustness for another.** The CNN trained *without* augmentation is
+  worse almost everywhere, but more robust to noise (50.7% vs 34.4% at σ = 0.08 on test) and
+  blur. Crop-and-flip training raised shift invariance and, apparently, reliance on fine detail.
+- **Averaged over all corruptions at level 3,** the raw-pixel SVM keeps the largest share of its
+  clean accuracy (73% vs 64% for the CNN, test), but the CNN still has the highest accuracy under
+  5 of the 7 corruptions.
+
+**Calibration (CNN).** On clean images the CNN is mildly overconfident: 96.1% mean confidence at
+92.6% accuracy (seed 561, test; ECE 3.5%). Dividing the logits by a temperature fitted on
+validation (T = 1.40) brings test ECE down to 1.0% (all three seeds: 0.8–1.1%) without changing
+any prediction. The 1k-image CNN is badly overconfident: 80.4% confidence at 54.5% accuracy
+(test ECE 25.9%, 4.2% after its own temperature T = 2.04). Under corruption the problem grows. With
+strong noise the CNN is right 13.5% of the time and still reports 79% average confidence
+(validation, `output/figures/cnn_confidence_vs_accuracy_val.png`). A temperature fitted on clean
+data doesn't fix that. Source: `output/tables/calibration_{val,test}.csv`,
+`output/figures/reliability_{val,test}.png`.
+
+**Failure cases (seed-561 CNN vs HOG + color SVM, validation).**
+
+| | SVM right | SVM wrong |
+|---|---|---|
+| CNN right | 3,257 | 1,400 |
+| CNN wrong | 100 | 243 |
+
+The CNN fixes 1,400 of the SVM's errors and adds only 100 of its own. Its most common mistakes are
+dog → cat (37) and cat → dog (33), then bird → airplane (14). Its 20 most confident mistakes all
+have at least 99.5% confidence. Some are understandable (a cat on a pink blanket called a dog), and
+some are not (a spotted horse called a dog, at near-certainty). Grad-CAM, computed from the 8×8
+stage 3 maps, is coarse and mixed. For some correct predictions it covers the object (the car, the
+horse, the cat). For others it lands on part of the object or on nearby background (the ship's sky
+and water). In several images the SVM gets right but the CNN gets wrong, the evidence is context:
+a ship called "airplane" lights up sky, and an airplane called "truck" lights up the striped ground.
+Treat this as a qualitative illustration, not proof of what the network "looks at". See
+`output/figures/cnn_most_confident_errors.png`, `cnn_gradcam_correct.png` and
+`svm_right_cnn_wrong.png`.
+
+### Part 2: one-time test evaluation (`src/freeze_models.py`, `src/final_eval.py`)
+
+1. `freeze_models.py` refits the models earlier stages scored but did not save (the three linear
+   SVMs and the 1k/5k/15k SVMs). It checks that each reproduces its recorded validation accuracy
+   exactly, then writes `output/final/frozen_manifest.json`, the SHA-256 of all 17 model files plus
+   the temperatures. The freeze was committed (484b85c) before any test result existed.
+2. `final_eval.py` is the only script that reads the test images. It stops if any model file no
+   longer matches the manifest, and it refuses to run a second time unless given `--rerun`. A
+   `--rerun` was made once, only to fix two figure labels, and reproduced every test number
+   exactly.
+
+The data-efficiency gap also holds on test (`output/figures/data_efficiency_test.png`):
+
+| Training images | 1,000 | 5,000 | 15,000 | 45,000 |
+|---|---|---|---|---|
+| CNN | 54.5% | 80.1% | 89.0% | 92.6% |
+| SVM on HOG + color | 44.4% | 55.2% | 62.2% | 66.9% |
+
+Per-class test accuracy (`output/tables/test_per_class_accuracy.csv`): the CNN's weakest classes are
+cat (83.9%) and dog (87.8%); the best SVM's are cat (48.1%) and bird (53.0%).
+
+Model files are not committed (`models/` is git-ignored), so the manifest certifies this machine's
+run. A full rerun from scratch retrains the CNNs, which isn't bit-for-bit deterministic on MPS, so
+`run_all.py` re-freezes (`--force`) and re-evaluates (`--rerun`). Expect CNN numbers within a few
+tenths of a point of the ones above.
+
 ## Reproduce
 
 Tested with Python 3.11.16 on an Apple M1 Pro (macOS). Package versions are pinned in
@@ -186,8 +304,8 @@ cd yanchuan-15561-hw4
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python run_all.py          # downloads CIFAR-10 (~170 MB) on the first run; ~4 h in all
-python -m pytest tests     # split, feature and CNN checks
+python run_all.py          # downloads CIFAR-10 (~170 MB) on the first run; ~5 h in all
+python -m pytest tests     # split, feature, CNN, corruption and evaluation checks
 ```
 
 ## Outputs
@@ -216,6 +334,15 @@ python -m pytest tests     # split, feature and CNN checks
 | `output/figures/tsne_features.png` | t-SNE of HOG + color vs CNN features |
 | `output/cnn/runs/*.json`, `output/cnn/val_predictions_*.npz` | every CNN run's config and per-epoch history; validation logits |
 | `output/cnn/analysis.json` | summary numbers from the analysis script |
+| `output/tables/robustness_{val,test}.csv`, `robustness_summary_{val,test}.csv` | accuracy and retention for every model × corruption × severity |
+| `output/figures/robustness_{accuracy,retention}_{val,test}.png`, `corruption_examples.png` | robustness small multiples; what each corruption looks like |
+| `output/tables/calibration_{val,test}.csv`, `output/figures/reliability_{val,test}.png` | ECE, NLL, confidence before/after temperature scaling |
+| `output/tables/cnn_confidence_under_corruption_val.csv`, `output/figures/cnn_confidence_vs_accuracy_val.png` | CNN confidence vs accuracy under corruption |
+| `output/tables/agreement_cnn_vs_svm_val.csv`, `output/figures/cnn_most_confident_errors.png`, `cnn_gradcam_correct.png`, `svm_right_cnn_wrong.png` | failure cases with Grad-CAM |
+| `output/limitations/` | temperatures fitted on validation, part 1 summary |
+| `output/final/frozen_manifest.json` | SHA-256 of every frozen model file |
+| `output/final/test_results.json`, `output/tables/test_*.csv`, `data_efficiency_test.csv` | the one-time test evaluation |
+| `output/figures/test_accuracy.png`, `test_confusion_matrices.png`, `data_efficiency_test.png` | test-set figures |
 
 The sample grid uses a seeded random draw, not hand-picked images, so it shows typical images,
 including hard and unusual ones. The per-class mean images and color statistics show how much a
@@ -234,6 +361,10 @@ src/cnn_model.py     narrow ResNet and GPU-side crop/flip augmentation
 src/train_cnn.py     one training run (also usable from the command line)
 src/cnn_experiments.py  sweep, 3 seeds, no-augmentation and data-efficiency runs (resumable)
 src/cnn_analysis.py  linear probes, grayscale check, t-SNE, data-efficiency and comparison figures
+src/corruptions.py   seeded corruption suite (7 types × 3 severities)
+src/limitations.py   robustness, calibration, Grad-CAM and failure cases on validation
+src/freeze_models.py refits unsaved models, writes the SHA-256 manifest
+src/final_eval.py    the one-time test-set evaluation (checks the manifest first)
 tests/               split, feature and CNN/augmentation tests
 run_all.py           runs every step in order
 ```

@@ -11,8 +11,13 @@ STEPS = [
     "src/svm_baseline.py",   # SVM on raw / HOG / HOG+color features (~75 min)
     "src/cnn_experiments.py",  # CNN sweep, 3 seeds, no-aug, data-efficiency runs (~2.5 h, resumable)
     "src/cnn_analysis.py",   # probes, grayscale check, t-SNE, CNN vs SVM figures
+    "src/limitations.py",    # robustness, calibration, Grad-CAM on validation (~15 min)
+    # A from-scratch rerun retrains the models, so re-freeze and re-evaluate explicitly.
+    ("src/freeze_models.py", "--force"),
+    ("src/final_eval.py", "--rerun"),   # the test set (~15 min)
 ]
 
 for step in STEPS:
-    print(f"\n=== {step} ===", flush=True)
-    subprocess.run([sys.executable, str(ROOT / step)], check=True, cwd=ROOT)
+    script, *args = (step,) if isinstance(step, str) else step
+    print(f"\n=== {script} {' '.join(args)} ===", flush=True)
+    subprocess.run([sys.executable, str(ROOT / script), *args], check=True, cwd=ROOT)

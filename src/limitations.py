@@ -218,7 +218,7 @@ def plot_corruption_examples(img, path):
     plt.close(fig)
 
 
-def plot_reliability(bins_by_model, stats_by_model, path):
+def plot_reliability(bins_by_model, stats_by_model, path, split="validation"):
     """Reliability diagrams: accuracy vs confidence per bin, one panel per model."""
     fig, axes = plt.subplots(1, len(bins_by_model), figsize=(5 * len(bins_by_model), 4.6))
     for ax, (label, bins) in zip(axes, bins_by_model.items()):
@@ -233,7 +233,7 @@ def plot_reliability(bins_by_model, stats_by_model, path):
         style(ax)
     axes[0].set_ylabel("Accuracy")
     axes[0].legend(frameon=False, loc="upper left", fontsize=8)
-    fig.suptitle("Reliability diagrams on the validation set (bars below the diagonal = overconfident)",
+    fig.suptitle(f"Reliability diagrams on the {split} set (bars below the diagonal = overconfident)",
                  fontsize=11)
     fig.tight_layout(rect=(0, 0, 1, 0.93))
     fig.savefig(path, dpi=150)
