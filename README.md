@@ -8,13 +8,19 @@ what learned visual representations add over fixed features, and where they stil
 validation set. The 10,000 test images were used once, at the end, on frozen models (stage 4
 part 2).
 
+**Webpage:** https://sakura657.github.io/yanchuan-15561-hw4/ presents the results as three
+questions: how much better the CNN is, what it learns that hand-designed features don't, and
+where it fails. `src/build_site.py` generates it (`docs/index.html`) from the files in `output/`.
+Every number on the page is read from those files; none is typed by hand. To rebuild only the
+page: `python src/build_site.py`.
+
 ## Final results (official test set)
 
 | Model | Validation | Test [95% bootstrap CI] |
 |---|---|---|
 | Linear SVM, raw pixels | 38.9% | 39.5% [38.5, 40.5] |
 | Linear SVM, HOG + color | 55.9% | 54.8% [53.7, 55.7] |
-| RBF SVM, raw pixels | 56.8% | 56.1% [55.2, 57.1] |
+| RBF SVM, raw pixels | 56.8% | 56.1% [55.1, 57.1] |
 | RBF SVM, HOG | 63.7% | 63.6% [62.6, 64.6] |
 | RBF SVM, HOG + color (best SVM) | 67.1% | 66.9% [66.0, 67.8] |
 | CNN without augmentation | 88.0% | 86.4% [85.7, 87.1] |
@@ -305,7 +311,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python run_all.py          # downloads CIFAR-10 (~170 MB) on the first run; ~5 h in all
-python -m pytest tests     # split, feature, CNN, corruption and evaluation checks
+python -m pytest tests     # split, feature, CNN, corruption, evaluation and webpage checks
 ```
 
 ## Outputs
@@ -343,6 +349,7 @@ python -m pytest tests     # split, feature, CNN, corruption and evaluation chec
 | `output/final/frozen_manifest.json` | SHA-256 of every frozen model file |
 | `output/final/test_results.json`, `output/tables/test_*.csv`, `data_efficiency_test.csv` | the one-time test evaluation |
 | `output/figures/test_accuracy.png`, `test_confusion_matrices.png`, `data_efficiency_test.png` | test-set figures |
+| `docs/index.html`, `docs/figures/` | the webpage and the 11 figures it shows (copied from `output/figures/`) |
 
 The sample grid uses a seeded random draw, not hand-picked images, so it shows typical images,
 including hard and unusual ones. The per-class mean images and color statistics show how much a
@@ -365,6 +372,8 @@ src/corruptions.py   seeded corruption suite (7 types × 3 severities)
 src/limitations.py   robustness, calibration, Grad-CAM and failure cases on validation
 src/freeze_models.py refits unsaved models, writes the SHA-256 manifest
 src/final_eval.py    the one-time test-set evaluation (checks the manifest first)
-tests/               split, feature and CNN/augmentation tests
+src/build_site.py    generates the webpage in docs/ from the saved results
+docs/                the webpage served by GitHub Pages
+tests/               split, feature, CNN, corruption, evaluation and webpage tests
 run_all.py           runs every step in order
 ```

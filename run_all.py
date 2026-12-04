@@ -15,6 +15,7 @@ STEPS = [
     # A from-scratch rerun retrains the models, so re-freeze and re-evaluate explicitly.
     ("src/freeze_models.py", "--force"),
     ("src/final_eval.py", "--rerun"),   # the test set (~15 min)
+    "src/build_site.py",     # docs/index.html, the GitHub Pages site
 ]
 
 for step in STEPS:
