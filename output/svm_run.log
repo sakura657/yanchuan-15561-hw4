@@ -1,0 +1,38 @@
+[raw] 100 dims, PCA variance kept {'raw': 0.8983871936798096}
+feature_set  C  gamma_mult    gamma  val_acc    fit_s
+        raw  3         2.0 0.000725   0.4926 8.446601
+        raw  3         1.0 0.000362   0.4876 6.889327
+        raw 10         1.0 0.000362   0.4870 6.927892
+[raw] 45k  C=3   gamma x2.0  val_acc=0.5682 fit=155s
+[raw] 45k  C=3   gamma x1.0  val_acc=0.5562 fit=107s
+[raw] 45k  C=10  gamma x1.0  val_acc=0.5670 fit=118s
+[raw] chosen RBF val_acc=0.5682  grayscale=0.4478  linear val_acc=0.3890
+[raw] done in 618s
+
+[hog] 200 dims, PCA variance kept {'hog': 0.6318433880805969}
+feature_set  C  gamma_mult    gamma  val_acc     fit_s
+        hog 30         2.0 0.001791   0.5670 23.997340
+        hog 10         2.0 0.001791   0.5670 45.758902
+        hog  3         2.0 0.001791   0.5668 46.747862
+[hog] 45k  C=10  gamma x2.0  val_acc=0.6368 fit=473s
+[hog] 45k  C=30  gamma x2.0  val_acc=0.6368 fit=464s
+[hog] 45k  C=3   gamma x2.0  val_acc=0.6362 fit=459s
+[hog] chosen RBF val_acc=0.6368  grayscale=0.6388  linear val_acc=0.5126
+[hog] done in 1708s
+
+[hog_color] 328 dims, PCA variance kept {'hog': 0.6318433880805969, 'color': None}
+feature_set  C  gamma_mult    gamma  val_acc     fit_s
+  hog_color 30         1.0 0.000803   0.5914 48.450757
+  hog_color 10         1.0 0.000803   0.5914 60.654097
+  hog_color  3         1.0 0.000803   0.5902 59.810244
+[hog_color] 45k  C=10  gamma x1.0  val_acc=0.6714 fit=490s
+[hog_color] 45k  C=30  gamma x1.0  val_acc=0.6714 fit=493s
+[hog_color] 45k  C=3   gamma x1.0  val_acc=0.6706 fit=439s
+[hog_color] chosen RBF val_acc=0.6714  grayscale=0.5760  linear val_acc=0.5592
+[hog_color] done in 2270s
+
+feature_set  dims  rbf_C  rbf_gamma_mult  rbf_val_acc  rbf_val_macro_f1  rbf_val_acc_grayscale  rbf_fit_s  rbf_predict_s_5k  rbf_support_vectors  linear_C  linear_val_acc  linear_fit_s
+ Raw pixels   100      3             2.0       0.5682            0.5678                 0.4478      155.3             19.58                41366     0.001          0.3890          16.5
+        HOG   200     10             2.0       0.6368            0.6368                 0.6388      472.9             20.51                42463     0.100          0.5126          14.1
+HOG + color   328     10             1.0       0.6714            0.6711                 0.5760      489.6             26.78                39708     0.100          0.5592         104.3
+exit 0

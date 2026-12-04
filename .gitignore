@@ -8,3 +8,7 @@ data/raw/
 # Model checkpoints
 *.pt
 *.pth
+# Fitted models (svm_*.joblib, CNN checkpoints)
+models/
+# Cached features from src/features.py
+data/features/

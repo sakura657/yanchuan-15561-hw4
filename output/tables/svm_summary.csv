@@ -1,0 +1,4 @@
+feature_set,dims,rbf_C,rbf_gamma_mult,rbf_val_acc,rbf_val_macro_f1,rbf_val_acc_grayscale,rbf_fit_s,rbf_predict_s_5k,rbf_support_vectors,linear_C,linear_val_acc,linear_fit_s
+Raw pixels,100,3,2.0,0.5682,0.5678,0.4478,155.3,19.58,41366,0.001,0.389,16.5
+HOG,200,10,2.0,0.6368,0.6368,0.6388,472.9,20.51,42463,0.1,0.5126,14.1
+HOG + color,328,10,1.0,0.6714,0.6711,0.576,489.6,26.78,39708,0.1,0.5592,104.3
